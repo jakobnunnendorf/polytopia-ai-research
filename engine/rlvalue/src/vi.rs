@@ -13,7 +13,7 @@
 //! with the turn, one backward sweep from the last turn is exact; without it, the sweeps repeat until the values
 //! settle, at most HORIZON times (the game's length in learner turns).
 use crate::{get, play, read, setup, splitmix64, State, Traj, EVAL_SEED_START, R, TERM};
-use rl_value::strategic::{level_bucket, level_key, read_table, ActionSet, FeatureMask, NA};
+use rl_value::strategic::{level_bucket, level_key, read_fqi, read_table, ActionSet, FeatureMask, Fqi, NA};
 use rayon::prelude::*;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -35,10 +35,16 @@ pub struct Table {
     pub actions: &'static ActionSet,
     /// a level policy (experiment 29): the income bucket of its key (`level_key`)
     pub level: Option<i32>,
+    /// a fitted-Q level policy (experiment 37, a .json file): it picks the level, `t` is empty
+    pub fqi: Option<Fqi>,
 }
 
 impl Table {
     pub fn load(path: &str) -> R<Table> {
+        if path.ends_with(".json") {
+            let (_, actions, fqi) = read_fqi(path)?;
+            return Ok(Table { t: HashMap::new(), path: path.to_string(), features: FeatureMask::ALL, actions, level: None, fqi: Some(fqi) });
+        }
         let (meta, t) = read_table(path)?;
         let actions = ActionSet::by_id(meta["actions"].as_str()).map_err(|e| format!("{path}: {e}"))?;
         let features = FeatureMask::from_json(&meta["features"]).map_err(|e| format!("{path}: {e}"))?;
@@ -49,7 +55,7 @@ impl Table {
         if level.is_some() != actions.is_level() {
             return Err(format!("{path}: a levelKey goes with a level action set and only with one"));
         }
-        Ok(Table { t, path: path.to_string(), features, actions, level })
+        Ok(Table { t, path: path.to_string(), features, actions, level, fqi: None })
     }
     pub fn has(&self, f: &State) -> bool {
         self.t.contains_key(&self.features.project(f))
@@ -106,7 +112,7 @@ impl Driver {
                 Err(format!("{}: a {} policy, but the setup plays {} (--actions)", t.path, t.actions.id, set.id))
             }
             Driver::Walk if !set.is_level() => Err(format!("walk: {} is not a level action set", set.id)),
-            Driver::EpsPolicy(t, _) if t.level.is_some() => Err(format!("{}: eps: is not defined for a level policy", t.path)),
+            Driver::EpsPolicy(t, _) if t.level.is_some() || t.fqi.is_some() => Err(format!("{}: eps: is not defined for a level policy", t.path)),
             _ => Ok(()),
         }
     }
@@ -125,7 +131,7 @@ impl Driver {
     pub fn picker<'a>(&'a self, seed: i64, set: &'a ActionSet) -> Box<dyn FnMut(&State) -> Option<usize> + 'a> {
         let level = match self {
             Driver::Walk => true,
-            Driver::Policy(t) => t.level.is_some(),
+            Driver::Policy(t) => t.level.is_some() || t.fqi.is_some(),
             _ => false,
         };
         if !level {
@@ -138,7 +144,10 @@ impl Driver {
                     let h = splitmix64((seed as u64).wrapping_mul(64) ^ (f[0] as u64 + 1).wrapping_mul(0x9E37_79B9) ^ WALK_STREAM);
                     set.walk(prev, h)
                 }
-                Driver::Policy(t) => t.t.get(&level_key(f, prev, t.level.unwrap())).map_or(prev, |a| *a as usize),
+                Driver::Policy(t) => match &t.fqi {
+                    Some(q) => q.best(set, f, prev).map_or(prev, |b| b.0),
+                    None => t.t.get(&level_key(f, prev, t.level.unwrap())).map_or(prev, |a| *a as usize),
+                },
                 _ => unreachable!(),
             };
             prev = set.step(prev, want);
@@ -536,7 +545,12 @@ pub fn eval(m: &HashMap<String, String>) -> R<()> {
             for r in &c[..c.len() - 1] {
                 used[if r[8] < 0 { na } else { r[8] as usize }] += 1;
                 let f = [r[0], r[1], r[2], r[3], r[4], r[5]];
-                if match t.level { Some(b) => t.t.contains_key(&level_key(&f, prev, b)), None => t.has(&f) } {
+                let known_here = match (&t.fqi, t.level) {
+                    (Some(q), _) => q.best(set, &f, prev).is_some(),
+                    (None, Some(b)) => t.t.contains_key(&level_key(&f, prev, b)),
+                    (None, None) => t.has(&f),
+                };
+                if known_here {
                     known += 1;
                 }
                 if r[8] >= 0 {
@@ -656,7 +670,7 @@ mod tests {
     }
 
     fn table(t: HashMap<State, u8>, set: &'static ActionSet, features: FeatureMask) -> Table {
-        Table { t, path: "t".into(), features, actions: set, level: None }
+        Table { t, path: "t".into(), features, actions: set, level: None, fqi: None }
     }
 
     #[test]

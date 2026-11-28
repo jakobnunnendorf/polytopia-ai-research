@@ -1,0 +1,87 @@
+% Experiment report. Fixed sections: see experiments/TEMPLATE/report.tex and experiments/README.md.
+% Build: npm run experiment:report -- 37-rl-fqi-lean
+\documentclass{../polyexp}
+\begin{document}
+\input{generated}
+\ExpHeader
+
+\section{Question and hypothesis}
+\textbf{The idea (David, 28 Nov 2026, issue \#166: ``Let's do option A first'').} The level experiments 29--36 learned
+tables over (turn, level). Their failures (32--34) have one diagnosed cause: that state does not record what the
+earlier levels built, so the reward of a turn depends on the history behind it, and a random walk's data value a
+level by the histories the walk happened to take. The full learner state does record it: cities, income, units,
+city levels and techs \emph{are} what the earlier turns built. A table cannot generalise over them; a function can.
+This experiment replaces the table by fitted Q-iteration over the full state, on the same data as 34, 35 and 36
+(Probe Lean as the base), and asks whether it beats the tables and Probe Lean.
+
+\textbf{Prediction} (before any run of this experiment, and before the results of 35 and 36 were known):
+\begin{enumerate}
+  \item \emph{Better than the tables}: on at least two of the three data sets the fitted-Q policy beats the tabular
+        policy of the same experiment (better on significantly more seeds, \#171 sign test).
+  \item \emph{The joint data pay}: on 36's data (economy and research together) the fitted-Q policy passes
+        against Probe Lean.
+  \item \emph{Less optimistic}: on all three data sets its predicted gain exceeds the measured gain by less than 150
+        points (the tables: 126 and 295 in 34).
+  \item \emph{Economy stays at its optimum}: on 34's data it does not pass against Probe Lean.
+\end{enumerate}
+\textbf{Against the prediction:} no gain over the tables would mean the history in the state was not what the
+tables missed, or that a linear model of these features is too coarse.
+
+\section{Mechanism}
+\texttt{rl-value fit-fqi} (\texttt{engine/rlvalue/src/fqi.rs}): one linear model
+$Q_t(s, a) = w_{t,a} \cdot \phi(s)$ per turn $t$ and level $a$, with $\phi(s)$ 11 features of the learner state
+(\texttt{strategic::fqi\_phi}): 1, cities, income, units, city levels, techs (each scaled to about 1), income$^2$,
+techs$^2$, cities$\cdot$income, income$\cdot$techs, units$\cdot$income. Fitted by least squares (ridge $10^{-4}$ on
+the scaled features) backwards from the last turn, with the target
+\[ y = r + \max_{a' \text{ one step from } a} Q_{t+1}(s', a') \]
+($r$ the score gained during the turn; 0 after the last turn). A level with fewer than min-count samples at a turn
+gets no model; where no reachable level has one, the target uses the observed rest of the game. The same regression
+evaluates ``keep $\times1$'' for the predicted gain. Policy: each turn, the best reachable level for the actual state
+(\texttt{Fqi::best}); the level still moves one step per part. Policy files are JSON (\texttt{policy-fqi-mM.json});
+\texttt{rl-value eval} and \texttt{rl-gate} play them as level policies. Tests: a linear fit, a choice that depends on
+income (which a (turn, level) table cannot make), a two-turn backup, the policy file round trip.
+
+Smoke run before this report (not a result): the fit on 34's data takes 7\,s for 8.5M rows (in-sample $R^2$ 0.86)
+and the policy plays (20 validation seeds, scores not read).
+
+\section{Setup}
+Data: the random-walk games of experiments 34 (\texttt{econ5-sym}), 35 (\texttt{research5}) and 36
+(\texttt{econ-research-sym25}), 300{,}000 games each on Probe Lean, opponents r15, probe-perf and the anchor
+probe-perf. No new training games. Min-count 100 and 1{,}000, chosen per data set on the 2{,}000 validation seeds
+(best mean). Evaluation: \texttt{rl-gate} on the 10{,}000 evaluation seeds against Probe Lean and against the tabular
+policy of the same experiment (the version chosen there with the better evaluation mean).
+
+Commands (from \texttt{engine/}):
+\begin{verbatim}
+B=./target/release/rl-value; R=target/rl-value; E=../experiments/37-rl-fqi-lean
+$B fit-fqi --train $R/<set>-lean-walk.tsv --min-count 100,1000 --out $R/fqi-<set>-lean
+$B eval --model greedy-full-probe-perf-r15-lean --actions <set> --policy <policy.json> --n 2000 \
+   --seed-start 700000000 --out $E/val-<set>-mM.json
+rl-gate --candidate rl-policy:experiments/37-rl-fqi-lean/policy-fqi-<set>-mM.json --base greedy-full-probe-perf-r15-lean
+rl-gate --candidate rl-policy:.../policy-fqi-<set>-mM.json --base rl-policy:experiments/<34|35|36>-.../policy-bB-mM.tsv
+\end{verbatim}
+
+\section{Results}
+\ExpResults
+
+\todo{claude}{After the runs.}
+
+\section{Behaviour}
+\todo{claude}{The levels the policies choose, and how they depend on the state.}
+\todo{jakob}{What you saw in the live games, if you watched any.}
+
+\section{Interpretation}
+\todo{claude}{Why the result came out this way, and whether the prediction held.}
+\todo{jakob}{Your reading: agree, disagree, what is missing?}
+
+\section{Threats to validity}
+\todo{claude}{Two or three concrete threats.}
+
+\section{Verdict and next step}
+\todo{claude}{Kept or not, and the next experiment this suggests.}
+
+\section{Notes for the paper}
+\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+\todo{jakob}{Is this worth a place in the paper? Where?}
+
+\end{document}

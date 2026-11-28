@@ -310,6 +310,70 @@ pub fn read_table(path: &str) -> R<(Value, HashMap<State, u8>)> {
     Ok((meta, t))
 }
 
+/// A fitted-Q policy file (JSON): its whole content, its level set and the model.
+pub fn read_fqi(path: &str) -> R<(Value, &'static ActionSet, Fqi)> {
+    let f = resolve(path);
+    let text = std::fs::read_to_string(&f).map_err(|e| format!("{}: {e}", f.display()))?;
+    let v: Value = serde_json::from_str(&text).map_err(|e| format!("{path}: {e}"))?;
+    let actions = ActionSet::by_id(v["actions"].as_str()).map_err(|e| format!("{path}: {e}"))?;
+    if !actions.is_level() {
+        return Err(format!("{path}: fitted-Q policies are for level sets, not {}", actions.id));
+    }
+    if v["features"] != json!(FQI_FEATURES) {
+        return Err(format!("{path}: features {} differ from this build's {:?}", v["features"], FQI_FEATURES));
+    }
+    let fqi = Fqi::from_json(&v["weights"], actions).map_err(|e| format!("{path}: {e}"))?;
+    Ok((v, actions, fqi))
+}
+
+/// The state features of a fitted-Q policy (experiment 37): the six exact integers scaled to about 1, plus squares
+/// and products, so a linear model per (turn, level) can bend.
+pub const FQI_FEATURES: [&str; 11] = ["1", "cities", "income", "units", "levels", "techs", "income^2", "techs^2", "cities*income", "income*techs", "units*income"];
+
+pub fn fqi_phi(s: &State) -> [f64; 11] {
+    let (c, i, u, l, t) = (s[1] as f64 / 3.0, s[2] as f64 / 20.0, s[3] as f64 / 12.0, s[4] as f64 / 14.0, s[5] as f64 / 20.0);
+    [1.0, c, i, u, l, t, i * i, t * t, c * i, i * t, u * i]
+}
+
+/// A fitted-Q policy over a level set (experiment 37, `rl-value fit-fqi`): one linear model Q_t(s, a) = w . phi(s)
+/// per turn t and level a; None where the level had fewer than min-count samples at that turn.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Fqi {
+    pub w: Vec<Vec<Option<Vec<f64>>>>,
+}
+
+impl Fqi {
+    pub fn q(&self, s: &State, a: usize) -> Option<f64> {
+        let w = self.w.get(s[0].max(0) as usize)?.get(a)?.as_ref()?;
+        Some(w.iter().zip(fqi_phi(s).iter()).map(|(x, y)| x * y).sum())
+    }
+    /// the level with the highest Q among those one step (per part) from `prev`; None if none has a model here
+    pub fn best(&self, set: &ActionSet, s: &State, prev: usize) -> Option<(usize, f64)> {
+        (0..set.len()).filter(|&a| set.step(prev, a) == a).filter_map(|a| self.q(s, a).map(|q| (a, q))).max_by(|x, y| x.1.total_cmp(&y.1))
+    }
+    /// From the "weights" of a policy file: per turn, per level, null or the weights
+    pub fn from_json(v: &Value, set: &ActionSet) -> R<Fqi> {
+        let turns = v.as_array().ok_or("fqi weights: not an array of turns")?;
+        let mut w = Vec::new();
+        for (t, row) in turns.iter().enumerate() {
+            let row = row.as_array().ok_or(format!("fqi weights, turn {t}: not an array of levels"))?;
+            if row.len() != set.len() {
+                return Err(format!("fqi weights, turn {t}: {} levels, {} has {}", row.len(), set.id, set.len()));
+            }
+            w.push(
+                row.iter()
+                    .map(|x| match x {
+                        Value::Null => Ok(None),
+                        Value::Array(a) if a.len() == FQI_FEATURES.len() => a.iter().map(|y| y.as_f64().ok_or("fqi weight: not a number".to_string())).collect::<R<Vec<f64>>>().map(Some),
+                        _ => Err(format!("fqi weights, turn {t}: a level is neither null nor {} numbers", FQI_FEATURES.len())),
+                    })
+                    .collect::<R<Vec<_>>>()?,
+            );
+        }
+        Ok(Fqi { w })
+    }
+}
+
 /// The table key of a level policy (experiment 29): turn, the level before this turn, and the income bucket
 /// (income / `bucket`, 0 when `bucket` is 0, i.e. no income in the state); the other three columns are 0.
 pub fn level_key(s: &State, prev: usize, bucket: i32) -> State {
@@ -339,6 +403,8 @@ pub struct StrategicPolicy {
     pub weights: Vec<FullWeights>,
     /// a level policy: the income bucket of its key (`level_key`); None for a policy keyed on the features
     pub level: Option<i32>,
+    /// a fitted-Q level policy (a .json policy file, experiment 37): it picks the level, the table is empty
+    pub fqi: Option<Fqi>,
 }
 
 impl std::fmt::Debug for StrategicPolicy {
@@ -361,11 +427,16 @@ impl StrategicPolicy {
         }
         let base = model_weights(model)?;
         let weights = actions.weights(&base, boost);
-        Ok(StrategicPolicy { path: path.to_string(), model: model.to_string(), boost, table, actions, features, base, weights, level: None })
+        Ok(StrategicPolicy { path: path.to_string(), model: model.to_string(), boost, table, actions, features, base, weights, level: None, fqi: None })
     }
     /// Load a policy file. Its header must name the base model ("model") and the boost ("boost"); "actions" (the
     /// action set's id) and "features" (the feature names it keys on) default to strategic5 and all six.
     pub fn load(path: &str) -> R<Self> {
+        if path.ends_with(".json") {
+            let (meta, actions, fqi) = read_fqi(path)?;
+            let model = meta["model"].as_str().ok_or(format!("{path}: no base model"))?;
+            return Ok(StrategicPolicy { fqi: Some(fqi), ..Self::with(path, model, 1.0, HashMap::new(), actions, FeatureMask::ALL)? });
+        }
         let (meta, table) = read_table(path)?;
         let model = meta["model"].as_str().ok_or(format!("{path}: no base model in the header (a `# {{\"model\": .., \"boost\": ..}}` line; rl-value fit-vi writes it)"))?;
         let boost = meta["boost"].as_f64().ok_or(format!("{path}: no boost in the header"))?;
@@ -380,6 +451,14 @@ impl StrategicPolicy {
     /// A fresh chooser for one game. A level policy keeps the level between turns (starting at the set's default);
     /// a state without an entry keeps the level. Any other policy looks up each state on its own (`action`).
     pub fn picker(&self) -> Box<dyn FnMut(&State) -> Option<usize> + '_> {
+        if let Some(q) = &self.fqi {
+            let mut prev = self.actions.default.expect("a level set has a default level");
+            return Box::new(move |s: &State| {
+                let want = q.best(self.actions, s, prev).map_or(prev, |b| b.0);
+                prev = self.actions.step(prev, want);
+                Some(prev)
+            });
+        }
         match self.level {
             None => Box::new(move |s: &State| self.action(s)),
             Some(b) => {

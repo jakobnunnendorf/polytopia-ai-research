@@ -1,0 +1,42 @@
+{
+  "n": 37,
+  "slug": "rl-fqi-lean",
+  "title": "Fitted Q-iteration over the full state on Probe Lean",
+  "kind": "method",
+  "issue": 166,
+  "pr": 0,
+  "date": "2026-11-28",
+  "status": "running",
+  "verdict": "pending",
+  "base": "greedy-full-probe-perf-r15-lean",
+  "result": null,
+  "question": "Does fitted Q-iteration over the full learner state (cities, income, units, city levels, techs) beat the (turn, level) tables of experiments 34-36 and Probe Lean, on the same data?",
+  "change": "rl-value fit-fqi: a linear model Q_t(s, a) per turn and level over 11 features of the full state, fitted backwards by least squares; policies play the best reachable level for the actual state",
+  "method": "Fit on the walk data of 34, 35 and 36 (300k games each, no new games); min-count 100 or 1,000 chosen on 2,000 validation seeds; rl-gate on 10,000 evaluation seeds against Probe Lean and against the tabular policy of the same experiment",
+  "measured": "Paired, 10,000 evaluation seeds",
+  "metric": "final raw score, #171 rule",
+  "setups": [
+    "Perfection, 16×16 continents, 4 players, Crazy, seat 0 Xin-Xi (human seat), learner base greedy-full-probe-perf-r15-lean; opponents greedy-full-probe-perf-r15, greedy-full-probe-perf, greedy-full-probe-perf (anchor), seats shuffled per seed (rl-gate defaults from 27 Nov)"
+  ],
+  "knobs": [
+    {
+      "name": "data",
+      "tested": [
+        "econ5-sym (34)",
+        "research5 (35)",
+        "econ-research-sym25 (36)"
+      ],
+      "chosen": null
+    },
+    {
+      "name": "minCount",
+      "tested": [
+        100,
+        1000
+      ],
+      "chosen": null
+    }
+  ],
+  "headline": [],
+  "runs": []
+}
