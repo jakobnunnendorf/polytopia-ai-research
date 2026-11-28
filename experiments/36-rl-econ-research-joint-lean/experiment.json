@@ -1,0 +1,42 @@
+{
+  "n": 36,
+  "slug": "rl-econ-research-joint-lean",
+  "title": "Economy and research levels learned jointly on Probe Lean",
+  "kind": "method",
+  "issue": 166,
+  "pr": 0,
+  "date": "2026-11-28",
+  "status": "running",
+  "verdict": "pending",
+  "base": "greedy-full-probe-perf-r15-lean",
+  "result": null,
+  "question": "With Probe Lean as the base and the walk starting in the good region, does the joint state (turn, economy level, research level) learn a policy that beats Probe Lean and the better single-factor policy (34 or 35)?",
+  "change": "Experiment 33's method with the learner's base Probe Lean (greedy-full-probe-perf-r15-lean) and the action set econ-research-sym25; opponents unchanged",
+  "method": "Action check of the fixed levels on 2,000 check seeds; 300k games with a random walk over the levels; value iteration for both state versions and min-count 20, 100, 500; min-count chosen per version on 2,000 validation seeds; the chosen policies on the 10,000 evaluation seeds against Probe Lean and against 34's and 35's policies",
+  "measured": "Paired, 10,000 evaluation seeds",
+  "metric": "final raw score, #171 rule",
+  "setups": [
+    "Perfection, 16×16 continents, 4 players, Crazy, seat 0 Xin-Xi (human seat), learner base greedy-full-probe-perf-r15-lean; opponents greedy-full-probe-perf-r15, greedy-full-probe-perf, greedy-full-probe-perf (anchor), seats shuffled per seed (rl-gate defaults from 27 Nov)"
+  ],
+  "knobs": [
+    {
+      "name": "state",
+      "tested": [
+        "turn,level",
+        "turn,level,income/3"
+      ],
+      "chosen": null
+    },
+    {
+      "name": "minCount",
+      "tested": [
+        20,
+        100,
+        500
+      ],
+      "chosen": null
+    }
+  ],
+  "headline": [],
+  "runs": []
+}

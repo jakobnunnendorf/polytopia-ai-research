@@ -95,7 +95,26 @@ pub const ECON_RESEARCH25: ActionSet = ActionSet {
     scale: None,
     pair: Some((&ECON5, &RESEARCH5)),
 };
-pub const ACTION_SETS: [&ActionSet; 7] = [&STRATEGIC5, &SPEND3, &SPEND4, &ECON5, &ARMY5, &RESEARCH5, &ECON_RESEARCH25];
+/// The economy level with symmetric levels (experiment 34, David): for a base whose build factor is already cut
+/// (Probe Lean, r15 with build x0.25), x0.5, x0.75, x1, x1.33, x2; from x1, one step per turn.
+pub const ECON5_SYM: ActionSet = ActionSet { id: "econ5-sym", names: &SYM5_NAMES, boosted: &[&[13], &[13], &[13], &[13], &[13]], default: Some(2), scale: Some(&SYM5_SCALE), pair: None };
+/// Symmetric economy and research levels together (experiment 36, David): econ5-sym times research5, index
+/// economy * 5 + research; from (x1, x1), each part one step per turn.
+pub const ECON_RESEARCH_SYM25: ActionSet = ActionSet {
+    id: "econ-research-sym25",
+    names: &[
+        "e0.5 r0.5", "e0.5 r0.75", "e0.5 r1", "e0.5 r1.33", "e0.5 r2",
+        "e0.75 r0.5", "e0.75 r0.75", "e0.75 r1", "e0.75 r1.33", "e0.75 r2",
+        "e1 r0.5", "e1 r0.75", "e1 r1", "e1 r1.33", "e1 r2",
+        "e1.33 r0.5", "e1.33 r0.75", "e1.33 r1", "e1.33 r1.33", "e1.33 r2",
+        "e2 r0.5", "e2 r0.75", "e2 r1", "e2 r1.33", "e2 r2",
+    ],
+    boosted: &[],
+    default: Some(2 * 5 + 2),
+    scale: None,
+    pair: Some((&ECON5_SYM, &RESEARCH5)),
+};
+pub const ACTION_SETS: [&ActionSet; 9] = [&STRATEGIC5, &SPEND3, &SPEND4, &ECON5, &ARMY5, &RESEARCH5, &ECON_RESEARCH25, &ECON5_SYM, &ECON_RESEARCH_SYM25];
 
 impl ActionSet {
     pub fn len(&self) -> usize {
@@ -541,6 +560,16 @@ mod tests {
                 assert!(n < 25 && (n / 5).abs_diff(prev / 5) <= 1 && (n % 5).abs_diff(prev % 5) <= 1);
             }
         }
+        // the symmetric pair (experiment 36): the same encoding around (x1, x1) = 12
+        let sym = &ECON_RESEARCH_SYM25;
+        assert!(sym.is_level() && sym.len() == 25 && ActionSet::by_id(Some(sym.id)).unwrap() == sym);
+        assert_eq!(sym.weights(&base, 2.0)[12], base, "(x1, x1) is the base bot unchanged");
+        for l in 0..25 {
+            assert_eq!(sym.factors(l), vec![SYM5_SCALE[l / 5], SYM5_SCALE[l % 5]], "{}", sym.names[l]);
+            assert_eq!(sym.names[l], format!("e{} r{}", SYM5_NAMES[l / 5].trim_start_matches('x'), SYM5_NAMES[l % 5].trim_start_matches('x')));
+        }
+        let w = ECON5_SYM.weights(&base, 2.0);
+        assert_eq!((w[4].ty[13], w[0].ty[13], w[4].ty[0]), (base.ty[13] * 2.0, base.ty[13] * 0.5, base.ty[0]));
         // a single set's walk is unchanged (experiments 29-31's data)
         assert_eq!((ECON5.walk(3, 0), ECON5.walk(3, 1), ECON5.walk(3, 2), ECON5.walk(0, 0)), (2, 3, 4, 0));
     }

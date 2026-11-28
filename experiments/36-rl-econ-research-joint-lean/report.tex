@@ -1,0 +1,77 @@
+% Experiment report. Fixed sections: see experiments/TEMPLATE/report.tex and experiments/README.md.
+% Build: npm run experiment:report -- 36-rl-econ-research-joint-lean
+\documentclass{../polyexp}
+\begin{document}
+\input{generated}
+\ExpHeader
+
+\section{Question and hypothesis}
+\textbf{The idea (David, 28 Nov 2026, issue \#166).} Experiment 33 on Probe Lean (\#207). On r15, the joint policy
+missed the best fixed pair (build $\times0.25$, research $\times0.5$, $+291$) by 143 points. The likely cause: the
+state does not record history, and the random walk from $(\times1, \times1)$ reached that pair only after five
+steps, so the data valued it as a short visit. Probe Lean \emph{is} that pair: the walk now starts in the good
+region. Does the joint state work there?
+
+\textbf{Prediction} (before any run of this experiment):
+\begin{enumerate}
+  \item \emph{Probe Lean is near the best fixed pair.} In the action check no fixed pair beats Probe Lean by more than
+        100 points.
+  \item \emph{The joint policy passes against Probe Lean}, gaining $+40$ to $+200$.
+  \item \emph{It does not beat the better single-factor policy} (34 or 35): within $\pm60$, no PASS.
+  \item \emph{The model is optimistic}: its predicted gain exceeds the measured gain by more than 300 points.
+\end{enumerate}
+\textbf{Against the prediction:} a PASS against the better single-factor policy would mean the joint state pays
+once the start is in the good region, so 33's failure was the distance, not the joint state.
+
+\section{Mechanism}
+As experiment 33, with the learner's base Probe Lean and symmetric economy levels: the pair level set
+\texttt{econ-research-sym25}, an economy level (econ5-sym: $\times0.5$ \dots\ $\times2$ of Probe Lean's build weight)
+and a research level (research5: $\times0.5$ \dots\ $\times2$), index economy $\cdot 5$ + research, from
+$(\times1, \times1)$ = Probe Lean bit for bit (a test checks). Each turn each level moves one step down, stays or
+moves one step up. State: (turn, level pair) and (turn, level pair, income / 3); value iteration \texttt{fit-level};
+data from a random walk over both levels.
+
+\section{Setup}
+As experiments 29--33, with the learner's base changed: learner base \texttt{greedy-full-probe-perf-r15-lean} (Probe
+Lean, r15 with build $\times0.25$ and research $\times0.5$, \#207); opponents unchanged, r15, probe-perf and the anchor
+probe-perf, shuffled per seed (Probe Lean is not promoted); Perfection, 16$\times$16 Continents, 4 players, Crazy,
+learner Xin-xi in the human seat. Seeds as in 29: training $1\dots300{,}000$, action check $600{,}000{,}000\dots$
+(2{,}000), validation $700{,}000{,}000\dots$ (2{,}000), evaluation $10^9\dots$ (10{,}000). The min-count is chosen per
+state version on the validation seeds (best mean).
+
+Commands (from \texttt{engine/}):
+\begin{verbatim}
+B=./target/release/rl-value; R=target/rl-value; E=../experiments/36-rl-econ-research-joint-lean; A=econ-research-sym25
+L="--model greedy-full-probe-perf-r15-lean"
+$B check $L --actions $A --games 2000 --seed-start 600000000 --out $E/check.json
+$B collect $L --actions $A --driver walk --games 300000 --seed-start 1 --out $R/$A-lean-walk.tsv
+$B fit-level --train $R/$A-lean-walk.tsv --income-bucket 0 --min-count 20,100,500 --out $R/level-$A-lean
+$B fit-level --train $R/$A-lean-walk.tsv --income-bucket 3 --min-count 20,100,500 --out $R/level-$A-lean
+$B eval $L --actions $A --policy <policy> --n 2000 --seed-start 700000000 --out $E/val-bB-mM.json
+rl-gate --candidate rl-policy:experiments/36-rl-econ-research-joint-lean/policy-bB-mM.tsv --base greedy-full-probe-perf-r15-lean
+\end{verbatim}
+
+\section{Results}
+\ExpResults
+
+\todo{claude}{After the runs.}
+
+\section{Behaviour}
+\todo{claude}{The learned schedule (factor by turn) of both versions.}
+\todo{jakob}{What you saw in the live games, if you watched any.}
+
+\section{Interpretation}
+\todo{claude}{Why the result came out this way, and whether the prediction held.}
+\todo{jakob}{Your reading: agree, disagree, what is missing?}
+
+\section{Threats to validity}
+\todo{claude}{Two or three concrete threats.}
+
+\section{Verdict and next step}
+\todo{claude}{Kept or not, and the next experiment this suggests.}
+
+\section{Notes for the paper}
+\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+\todo{jakob}{Is this worth a place in the paper? Where?}
+
+\end{document}
