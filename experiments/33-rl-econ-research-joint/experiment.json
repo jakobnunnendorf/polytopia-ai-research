@@ -1,0 +1,42 @@
+{
+  "n": 33,
+  "slug": "rl-econ-research-joint",
+  "title": "Economy and research levels learned jointly, value iteration on r15",
+  "kind": "method",
+  "issue": 166,
+  "pr": 0,
+  "date": "2026-11-28",
+  "status": "running",
+  "verdict": "pending",
+  "base": "greedy-full-probe-perf-r15",
+  "result": null,
+  "question": "With both the economy and the research level in the state, does value iteration learn a joint schedule that beats r15 and the better single-factor policy (29's economy)?",
+  "change": "The pair level set econ-research25 (economy level x research level, 25 pairs, each level one step per turn) as the action set of experiment 29's method; fit-level sized by the action set; value iteration over (turn, level pair) and (turn, level pair, income bucket).",
+  "method": "Check of all 25 fixed pairs on 2,000 check seeds; 300k games with a random walk over both levels; value iteration for both state versions and min-count 20, 100, 500; min-count chosen per version on 2,000 validation seeds; the chosen policies on the 10,000 evaluation seeds against r15, 29's economy policy and 31's research policy",
+  "measured": "Paired, 10,000 evaluation seeds",
+  "metric": "final raw score, #171 rule",
+  "setups": [
+    "Perfection, 16×16 continents, 4 players, Crazy, seat 0 Xin-Xi (human seat), learner base greedy-full-probe-perf-r15; opponents greedy-full-probe-perf-r15, greedy-full-probe-perf, greedy-full-probe-perf (anchor), seats shuffled per seed (rl-gate defaults from 27 Nov)"
+  ],
+  "knobs": [
+    {
+      "name": "state",
+      "tested": [
+        "turn,levels",
+        "turn,levels,income/3"
+      ],
+      "chosen": null
+    },
+    {
+      "name": "minCount",
+      "tested": [
+        20,
+        100,
+        500
+      ],
+      "chosen": null
+    }
+  ],
+  "headline": [],
+  "runs": []
+}
