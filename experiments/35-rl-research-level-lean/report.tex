@@ -52,24 +52,119 @@ rl-gate --candidate rl-policy:experiments/35-rl-research-level-lean/policy-bB-mM
 \section{Results}
 \ExpResults
 
-\todo{claude}{After the runs.}
+All numbers are copied from \texttt{check.json}, \texttt{level-summary-b*.json}, \texttt{val-*.json},
+\texttt{eval-*.json} and the \texttt{rl-gate} JSONs in this folder (28 Nov 2026; per-seed rows dropped, the runs are
+deterministic). Data: 300{,}000 games with a random walk over the levels on Probe Lean, 8{,}528{,}838 rows, 1{,}521\,s
+on 10 threads. States: 144 without income, 1{,}776 with income / 3.
+
+\paragraph{Action check} (2{,}000 check seeds, each level every turn; Probe Lean 7{,}514, p10 1{,}514):
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+level & mean & $d$ & p10 & cities & techs & better / worse \\
+\midrule
+$\times0.5$  & 7{,}380 & $-134$ & 1{,}550 & 2.76 & 19.7 & 782 / 1{,}075 \\
+$\times0.75$ & 7{,}449 & $-65$  & 1{,}510 & 2.66 & 20.1 & 765 / 950 \\
+$\times1$ (Probe Lean) & \textbf{7{,}514} & & 1{,}514 & 2.56 & 20.4 & \\
+$\times1.33$ & 7{,}447 & $-67$  & 1{,}504 & 2.51 & 20.5 & 732 / 864 \\
+$\times2$    & 7{,}208 & $-306$ & 1{,}494 & 2.42 & 20.1 & 749 / 1{,}086 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Value iteration and validation} (2{,}000 validation seeds against Probe Lean, base mean 7{,}611):
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+version & $m$ & $V(\text{start})$ & predicted gain & validation mean $d$ & better / worse \\
+\midrule
+(turn, level)         & 20, 100, 500 & 7{,}186 & $+122$ & $-94$ & 743 / 801 \\
+(turn, level, income) & 20           & 7{,}514 & $+454$ & $-30$ & 829 / 826 \\
+                      & 100          & 7{,}509 & $+449$ & $-28$ & 832 / 823 \\
+                      & 500          & 7{,}480 & $+420$ & $-35$ & 823 / 836 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chosen: $m = 500$ without income (the three are the same policy), $m = 100$ with income.
+
+\paragraph{Evaluation seeds} (10{,}000, \texttt{rl-gate} against Probe Lean, mean 7{,}499, p10 1{,}530):
+
+\begin{center}\small
+\begin{tabular}{lrrrrl}
+\toprule
+candidate & mean & mean $d$ (99\% bounds) & better / worse & p10 & verdict \\
+\midrule
+(turn, level), $m=500$         & 7{,}464 & $-35$ ($-64$, $-6$) & 3{,}706 / 3{,}965 & 1{,}545   & FAIL (mean) \\
+(turn, level, income), $m=100$ & 7{,}469 & $-30$ ($-68$, $+9$) & 3{,}978 / 4{,}381 & 1{,}589.5 & FAIL (sign) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The sign test goes the wrong way for both ($p \ge 0.998$). The version with income has the highest p10 of all
+candidates in 34--36 (1{,}589.5 against 1{,}530). 15 opponents (information only): $-6$ ($-43$, $+30$) and $-4$
+($-61$, $+52$).
 
 \section{Behaviour}
-\todo{claude}{The learned schedule (factor by turn) of both versions.}
-\todo{jakob}{What you saw in the live games, if you watched any.}
+Mean research factor by turn on the evaluation seeds (\texttt{eval-b*.json}):
+
+\begin{center}\small
+\begin{tabular}{lccccccc}
+\toprule
+version & 0--4 & 5--9 & 10--14 & 15--19 & 20--24 & 25--29 & all \\
+\midrule
+(turn, level)         & 1.13 & 0.90 & 0.75 & 1.26 & 1.40 & 1.07 & 1.08 \\
+(turn, level, income) & 0.75 & 0.50 & 0.76 & 1.24 & 1.47 & 1.02 & 0.96 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both versions still lean towards a ramp: little research up to turn 14, more in turns 15--24, back near $\times1$ at
+the end. With income the policy sits at $\times0.5$ from turn 5 to 9 and peaks at 1.70 on turns 21--22; without income
+the path reaches $\times2$ only on turn 22. Shares of turns with income: $\times0.5$ 26\%, $\times0.75$ 24\%,
+$\times1$ 24\%, $\times1.33$ 20\%, $\times2$ 6\%.
 
 \section{Interpretation}
-\todo{claude}{Why the result came out this way, and whether the prediction held.}
-\todo{jakob}{Your reading: agree, disagree, what is missing?}
+\textbf{Prediction 1 (no fixed level beats Probe Lean by more than 80; $\times0.5$ loses at least 150): half right.}
+No fixed level beats Probe Lean, but $\times0.5$ loses only 134.
+\textbf{Prediction 2 (without income, the mean factor in turns 20--29 at least 0.4 above turns 0--9): wrong}: 1.23
+against 1.02, a rise of 0.22. With income the rise is 0.62 (1.24 against 0.63), but the prediction was for the version
+without income.
+\textbf{Prediction 3 ($+40$ to $+150$, PASS): wrong}: $-35$ and $-30$, both FAIL.
+\textbf{Prediction 4 (predicted gain exceeds the measured by more than 200): half right}: $+449$ against $-30$ with
+income (a gap of 479), $+122$ against $-35$ without (157).
+
+\textbf{31's ramp was mostly a correction of r15's research level.} On r15 the ramp beat r15 by $+152$ and beat both
+fixed levels it used. On Probe Lean, whose research weight is half of r15's, the learned policies keep a ramp shape
+but lose 30 to 35 points. Probe Lean already ends with more techs than r15 (20.4 against 19.3 in 33's check),
+because the stars it no longer spends on buildings go to techs; the late extra research that paid on r15 is
+therefore already in the base, and raising research further late in the game takes stars from units and cities.
+
+\textbf{The version with income is the closest to Probe Lean in this experiment} ($-28$ on validation, $-30$ on
+evaluation, mean not significantly worse, best p10). It plays $\times0.5$ in the middle of the game more often than
+any fixed level would; that this keeps the lower tail up and costs little on the mean is the one hint that timing
+could help in some games.
 
 \section{Threats to validity}
-\todo{claude}{Two or three concrete threats.}
+\begin{itemize}
+  \item \emph{Selection of the base.} Probe Lean's research factor was chosen on the same check seeds; its edge over
+        the other fixed levels in the check is partly selection. The evaluation seeds are separate.
+  \item \emph{Opponents unchanged} (Probe Lean not promoted): see 34.
+  \item \emph{The ramp comparison with 31} is across bases: 31's ramp is relative to r15, this one to Probe Lean,
+        so the factors are not on the same absolute scale ($\times1$ here is $\times0.5$ there).
+\end{itemize}
 
 \section{Verdict and next step}
-\todo{claude}{Kept or not, and the next experiment this suggests.}
+\textbf{Not kept}: both research schedules fail against Probe Lean ($-35$ significantly worse on the mean, $-30$ with
+the sign test against). Next: experiment 37, a value function of the full state (fitted Q-iteration), so that the
+research level can depend on the game state, not only on the turn and the level.
 
 \section{Notes for the paper}
-\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+Draft claim: the research ramp learned on r15 ($+152$) does not transfer to a base with lower research weight
+($-30$); most of 31's gain was a static re-weighting, with a smaller timing part that the (turn, level) state can no
+longer exploit. Carried by the behaviour table here next to 31's.
 \todo{jakob}{Is this worth a place in the paper? Where?}
 
 \end{document}

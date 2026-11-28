@@ -1,0 +1,92 @@
+{
+  "tool": "rl-value fit-level",
+  "actions": "econ5-sym",
+  "actionNames": [
+    "x0.5",
+    "x0.75",
+    "x1",
+    "x1.33",
+    "x2"
+  ],
+  "incomeBucket": 3,
+  "trainSetup": {
+    "model": "greedy-full-probe-perf-r15-lean",
+    "opp": "greedy-full-probe-perf-r15,greedy-full-probe-perf,greedy-full-probe-perf",
+    "players": 4,
+    "tribe": "xinxi",
+    "difficulty": "crazy",
+    "humanLearner": true,
+    "mode": "perfection",
+    "mapSize": 16,
+    "mapType": "continents",
+    "seedStart": 1,
+    "games": 300000,
+    "driver": "walk",
+    "actions": [
+      "x0.5",
+      "x0.75",
+      "x1",
+      "x1.33",
+      "x2"
+    ],
+    "actionSet": "econ5-sym",
+    "boost": 2.0
+  },
+  "trainFiles": [
+    "target/rl-value/econ5-sym-lean-walk.tsv"
+  ],
+  "trainGames": 300000,
+  "runs": [
+    {
+      "minCount": 20,
+      "states": 1743,
+      "visits": 8230786,
+      "vStart": 7347.945574853354,
+      "vKeepDefaultStart": 7071.4802754534485,
+      "predictedGain": 276.46529939990523,
+      "chosenShareByVisits": {
+        "x0.5": 0.05541840111017344,
+        "x0.75": 0.2583965856966759,
+        "x1": 0.3816592971801235,
+        "x1.33": 0.2162176249024091,
+        "x2": 0.08830809111061812
+      },
+      "path": [],
+      "policy": "target/rl-value/level-econ5-sym-lean/policy-b3-m20.tsv"
+    },
+    {
+      "minCount": 100,
+      "states": 1743,
+      "visits": 8230786,
+      "vStart": 7343.5323079152395,
+      "vKeepDefaultStart": 7071.4802754534485,
+      "predictedGain": 272.052032461791,
+      "chosenShareByVisits": {
+        "x0.5": 0.05565361558422245,
+        "x0.75": 0.2581870066844163,
+        "x1": 0.3813677089891537,
+        "x1.33": 0.21602918603399482,
+        "x2": 0.0887624827082128
+      },
+      "path": [],
+      "policy": "target/rl-value/level-econ5-sym-lean/policy-b3-m100.tsv"
+    },
+    {
+      "minCount": 500,
+      "states": 1743,
+      "visits": 8230786,
+      "vStart": 7310.974498857571,
+      "vKeepDefaultStart": 7071.4802754534485,
+      "predictedGain": 239.49422340412275,
+      "chosenShareByVisits": {
+        "x0.5": 0.061712332212257734,
+        "x0.75": 0.25173355254285557,
+        "x1": 0.3805638975427134,
+        "x1.33": 0.21191025984638648,
+        "x2": 0.0940799578557868
+      },
+      "path": [],
+      "policy": "target/rl-value/level-econ5-sym-lean/policy-b3-m500.tsv"
+    }
+  ]
+}

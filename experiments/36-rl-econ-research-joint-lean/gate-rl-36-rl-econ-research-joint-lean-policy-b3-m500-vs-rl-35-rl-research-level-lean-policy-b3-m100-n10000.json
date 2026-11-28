@@ -1,0 +1,114 @@
+{
+  "verdict": "FAIL",
+  "pass": false,
+  "rule": "paired sign test on d = seat-0 Perfection score (candidate - base) per seed, ties dropped: PASS iff the exact one-sided binomial test of P(better) = 0.5 rejects at alpha AND guard (a) the one-sided (1 - alpha) upper bound mean(d) + z * sd(d) / sqrt(N) >= 0 AND guard (b) candidate 10th-percentile score >= base 10th-percentile score (linear-interpolation quantile, Hyndman-Fan type 7)",
+  "failReasons": [
+    "sign test not rejected: 4058 better vs 4549 worse (ties dropped: 1393), exact one-sided p = 1.000e0 >= alpha 0.01",
+    "guard (b): the lower tail got worse: candidate 10th percentile 1550.00 < base 1589.50"
+  ],
+  "opp": [
+    "greedy-full-probe-perf-r15",
+    "greedy-full-probe-perf",
+    "greedy-full-probe-perf (anchor)"
+  ],
+  "setup": {
+    "mode": "perfection",
+    "mapSize": 16,
+    "mapType": "continents",
+    "difficulty": "crazy",
+    "players": 4,
+    "learnerSeat": 0,
+    "humans": [
+      0
+    ],
+    "learnerTribe": "xinxi",
+    "maxTurn": 60,
+    "opponents": [
+      "greedy-full-probe-perf-r15",
+      "greedy-full-probe-perf",
+      "greedy-full-probe-perf (anchor)"
+    ],
+    "seatAssignment": "opponent list repeated to fill seats 1..players-1, shuffled per seed by a Fisher-Yates permutation from splitmix64(seed ^ SEAT_STREAM); identical for candidate and base"
+  },
+  "n": 10000,
+  "alpha": 0.01,
+  "seedStart": 1000000000,
+  "seedEnd": 1000009999,
+  "signTest": {
+    "test": "exact one-sided binomial, H0 P(better) = 0.5, ties dropped",
+    "better": 4058,
+    "worse": 4549,
+    "ties": 1393,
+    "nEffective": 8607,
+    "betterShare": 0.471476705007552,
+    "betterShareLowerBound": 0.4589167994098313,
+    "pValue": 0.9999999435590083,
+    "reject": false
+  },
+  "guards": {
+    "meanNotWorse": {
+      "rule": "mean(d) + z * se >= 0",
+      "upperBound": 12.463165007300596,
+      "ok": true
+    },
+    "lowerTailNotWorse": {
+      "rule": "candidate p10 >= base p10 (type 7 quantile)",
+      "candidateP10": 1550.0,
+      "baseP10": 1589.5000000000005,
+      "ok": false
+    }
+  },
+  "candidateStats": {
+    "mean": 7447.6205,
+    "sd": 3568.899857112656,
+    "median": 9125.0,
+    "p10": 1550.0,
+    "p90": 10810.0,
+    "best": 18565.0,
+    "bestOfK": {
+      "1": 7447.620499999999,
+      "10": 11425.809077623971,
+      "100": 13524.355983997117
+    }
+  },
+  "baseStats": {
+    "mean": 7469.372,
+    "sd": 3550.2005285610803,
+    "median": 9155.0,
+    "p10": 1589.5000000000005,
+    "p90": 10815.0,
+    "best": 20225.0,
+    "bestOfK": {
+      "1": 7469.372,
+      "10": 11376.472866529195,
+      "100": 13355.81872150114
+    }
+  },
+  "meanCandidate": 7447.6205,
+  "meanBase": 7469.372,
+  "sdCandidate": 3568.899857112656,
+  "sdBase": 3550.2005285610803,
+  "meanD": -21.7515,
+  "sdD": 1470.7458580888788,
+  "seD": 14.707458580888789,
+  "correlation": 0.9146530871368065,
+  "z": 2.326347874388028,
+  "lowerBound": -55.966165007300596,
+  "upperBound": 12.463165007300596,
+  "t": 2.3267208763227267,
+  "lowerBoundT": -55.97165091780577,
+  "upperBoundT": 12.468650917805768,
+  "seedsBetter": 4058,
+  "seedsWorse": 4549,
+  "seedsEqual": 1393,
+  "winRateCandidate": 0.0378,
+  "winRateBase": 0.0347,
+  "wallSeconds": 96.218411833,
+  "perSeed": null,
+  "tool": "rl-gate",
+  "candidate": "rl-policy:experiments/36-rl-econ-research-joint-lean/policy-b3-m500.tsv",
+  "base": "rl-policy:experiments/35-rl-research-level-lean/policy-b3-m100.tsv",
+  "opponentSource": "champions registry /Users/davidwunsch/VSCode/polytopia-ai-research/.claude/worktrees/rl-full-state-vi/docs/rl-project/champions.json (top 2) + anchor greedy-full-probe-perf",
+  "threads": 10,
+  "perSeedNote": "per-seed rows dropped to keep the repo small; the run is deterministic, re-run it with the same seeds to get them"
+}

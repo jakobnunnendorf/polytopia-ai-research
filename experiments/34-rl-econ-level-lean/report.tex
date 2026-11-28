@@ -53,24 +53,120 @@ rl-gate --candidate rl-policy:experiments/34-rl-econ-level-lean/policy-bB-mM.tsv
 \section{Results}
 \ExpResults
 
-\todo{claude}{After the runs.}
+All numbers are copied from \texttt{check.json}, \texttt{level-summary-b*.json}, \texttt{val-*.json},
+\texttt{eval-*.json} and the \texttt{rl-gate} JSONs in this folder (28 Nov 2026; per-seed rows dropped, the runs are
+deterministic). Data: 300{,}000 games with a random walk over the levels on Probe Lean, 8{,}530{,}786 rows, 1{,}473\,s
+on 10 threads. States: 144 without income, 1{,}743 with income / 3.
+
+\paragraph{Action check} (2{,}000 check seeds, each level every turn; Probe Lean 7{,}514, p10 1{,}514):
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+level & mean & $d$ & p10 & cities & income & better / worse \\
+\midrule
+$\times0.5$  & 7{,}271 & $-243$ & 1{,}510 & 2.44 & 15.9 & 750 / 1{,}013 \\
+$\times0.75$ & 7{,}444 & $-70$  & 1{,}510 & 2.49 & 16.3 & 712 / 814 \\
+$\times1$ (Probe Lean) & \textbf{7{,}514} & & 1{,}514 & 2.56 & 17.0 & \\
+$\times1.33$ & 7{,}427 & $-87$  & 1{,}480 & 2.62 & 17.3 & 673 / 968 \\
+$\times2$    & 7{,}190 & $-324$ & 1{,}485 & 2.66 & 17.4 & 630 / 1{,}129 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Value iteration and validation} (2{,}000 validation seeds against Probe Lean, base mean 7{,}611):
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+version & $m$ & $V(\text{start})$ & predicted gain & validation mean $d$ & better / worse \\
+\midrule
+(turn, level)         & 20, 100, 500 & 7{,}136 & $+80$  & $-77$ & 650 / 772 \\
+(turn, level, income) & 20           & 7{,}348 & $+276$ & $-64$ & 693 / 760 \\
+                      & 100          & 7{,}344 & $+272$ & $-60$ & 696 / 756 \\
+                      & 500          & 7{,}311 & $+239$ & $-54$ & 689 / 751 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chosen: $m = 500$ for both versions (without income the three are the same policy). Every version is below Probe
+Lean on the validation seeds.
+
+\paragraph{Evaluation seeds} (10{,}000, \texttt{rl-gate} against Probe Lean, mean 7{,}499, p10 1{,}530):
+
+\begin{center}\small
+\begin{tabular}{lrrrrl}
+\toprule
+candidate & mean & mean $d$ (99\% bounds) & better / worse & p10 & verdict \\
+\midrule
+(turn, level), $m=500$         & 7{,}454 & $-46$ ($-70$, $-22$) & 3{,}334 / 3{,}680 & 1{,}545 & FAIL (mean) \\
+(turn, level, income), $m=500$ & 7{,}443 & $-56$ ($-84$, $-29$) & 3{,}362 / 3{,}883 & 1{,}550 & FAIL (mean) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both are significantly worse on the mean (guard a), and the sign test goes the wrong way ($p = 1.0$). 15 opponents
+(information only): $-19$ ($-50$, $+12$) and $-13$ ($-41$, $+14$).
 
 \section{Behaviour}
-\todo{claude}{The learned schedule (factor by turn) of both versions.}
-\todo{jakob}{What you saw in the live games, if you watched any.}
+Mean economy factor by turn on the evaluation seeds (\texttt{eval-b*.json}):
+
+\begin{center}\small
+\begin{tabular}{lccccccc}
+\toprule
+version & 0--4 & 5--9 & 10--14 & 15--19 & 20--24 & 25--29 & all \\
+\midrule
+(turn, level)         & 1.20 & 0.90 & 0.85 & 0.75 & 0.75 & 0.95 & 0.90 \\
+(turn, level, income) & 0.98 & 1.42 & 1.20 & 0.92 & 0.78 & 1.02 & 1.05 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Without income the path is $\times1.33$ on turns 1--3, then mostly $\times0.75$--$\times1$, with $\times0.5$ on turns
+17 and 22, and back to $\times1$ from turn 24. With income it builds most in turns 5--14 (up to a mean of 1.82 on
+turn 8) and least in turns 20--24. Shares of turns: $\times1$ 43\% and 44\%; $\times2$ 0\% and 7\%.
 
 \section{Interpretation}
-\todo{claude}{Why the result came out this way, and whether the prediction held.}
-\todo{jakob}{Your reading: agree, disagree, what is missing?}
+\textbf{Prediction 1 (no fixed level beats Probe Lean by more than 80; $\times2$ worse): right.} No fixed level beats
+Probe Lean at all; $\times2$ (r15's build weight $\times0.5$) loses 324.
+\textbf{Prediction 2 (above $\times1$ in at least 3 of turns 0--9, at or below $\times1$ in all of turns 20--29):
+right} for the version without income (turns 1--3 at $\times1.33$; turns 20--29 between $\times0.5$ and $\times1$).
+\textbf{Prediction 3 (between $-50$ and $+100$, no PASS): right on the verdict}; the version without income is at
+$-46$, the one with income just outside at $-56$.
+\textbf{Prediction 4 (predicted gain exceeds the measured by more than 200): half right}: $+239$ against $-56$ with
+income (a gap of 295), $+80$ against $-46$ without (126).
+
+\textbf{The economy level was tuning, and the tuning is now in the base.} In 29 the economy level gained $+195$ on
+r15 and matched a static cut. With Probe Lean the level is already right when fixed: every other fixed level loses,
+and the learned schedules, which only reshuffle the level around $\times1$, lose 46 to 56 points. The early-high,
+late-low shape the model learns does not pay; it is the shape of noise around a level that is already the best
+fixed one. Because each step changes only one factor by about a third, a policy can only gain where the best
+\emph{timed} level differs from the best fixed one by more than the noise in the data, and here it does not.
+
+\textbf{The model's values remain optimistic,} as in 29--33: positive predicted gains for policies that lose. The
+maximisation over noisy action values in each state, together with a state that does not record history, gives a
+bias of 100 to 300 points even with one factor and five levels.
 
 \section{Threats to validity}
-\todo{claude}{Two or three concrete threats.}
+\begin{itemize}
+  \item \emph{The base was tuned on similar seeds.} Probe Lean's build and research factors were chosen on 33's check
+        seeds, which are also the check seeds here; its advantage in the check is partly selection. The evaluation
+        seeds are separate and Probe Lean also wins there.
+  \item \emph{Opponents unchanged.} Probe Lean is not promoted, so the learner still plays r15, probe-perf and the
+        anchor. A level that pays against those may not pay against Probe Lean itself.
+  \item \emph{Data from a random walk.} The walk spends most turns near $\times1$; the far levels ($\times0.5$,
+        $\times2$) are rarely held for long, so their values are short-visit values (the history bias of 33).
+\end{itemize}
 
 \section{Verdict and next step}
-\todo{claude}{Kept or not, and the next experiment this suggests.}
+\textbf{Not kept}: both learned economy schedules are significantly worse than Probe Lean ($-46$, $-56$). On the
+current base, the economy level has nothing left to learn with this state and this algorithm. Next: a value
+function of the full state instead of (turn, level), so that the policy can react to the game, not only to the clock
+(experiment 37, fitted Q-iteration).
 
 \section{Notes for the paper}
-\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+Draft claim: once the base's build weight is tuned, a learned economy schedule over (turn, level) no longer helps
+($-46$); 29's gain was a static re-weighting found by RL. Carried by the action-check table here next to 29's.
 \todo{jakob}{Is this worth a place in the paper? Where?}
 
 \end{document}

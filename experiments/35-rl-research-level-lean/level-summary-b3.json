@@ -1,0 +1,92 @@
+{
+  "tool": "rl-value fit-level",
+  "actions": "research5",
+  "actionNames": [
+    "x0.5",
+    "x0.75",
+    "x1",
+    "x1.33",
+    "x2"
+  ],
+  "incomeBucket": 3,
+  "trainSetup": {
+    "model": "greedy-full-probe-perf-r15-lean",
+    "opp": "greedy-full-probe-perf-r15,greedy-full-probe-perf,greedy-full-probe-perf",
+    "players": 4,
+    "tribe": "xinxi",
+    "difficulty": "crazy",
+    "humanLearner": true,
+    "mode": "perfection",
+    "mapSize": 16,
+    "mapType": "continents",
+    "seedStart": 1,
+    "games": 300000,
+    "driver": "walk",
+    "actions": [
+      "x0.5",
+      "x0.75",
+      "x1",
+      "x1.33",
+      "x2"
+    ],
+    "actionSet": "research5",
+    "boost": 2.0
+  },
+  "trainFiles": [
+    "target/rl-value/research5-lean-walk.tsv"
+  ],
+  "trainGames": 300000,
+  "runs": [
+    {
+      "minCount": 20,
+      "states": 1776,
+      "visits": 8228838,
+      "vStart": 7513.8174840550755,
+      "vKeepDefaultStart": 7059.510921608065,
+      "predictedGain": 454.30656244701095,
+      "chosenShareByVisits": {
+        "x0.5": 0.1388422034800053,
+        "x0.75": 0.2890739859017762,
+        "x1": 0.27127195844662394,
+        "x1.33": 0.2579175820449983,
+        "x2": 0.042894270126596246
+      },
+      "path": [],
+      "policy": "target/rl-value/level-research5-lean/policy-b3-m20.tsv"
+    },
+    {
+      "minCount": 100,
+      "states": 1776,
+      "visits": 8228838,
+      "vStart": 7508.624705184448,
+      "vKeepDefaultStart": 7059.510921608068,
+      "predictedGain": 449.11378357638023,
+      "chosenShareByVisits": {
+        "x0.5": 0.1392530755861277,
+        "x0.75": 0.28876762429883784,
+        "x1": 0.27094189969470783,
+        "x1.33": 0.2574700097389206,
+        "x2": 0.04356739068140605
+      },
+      "path": [],
+      "policy": "target/rl-value/level-research5-lean/policy-b3-m100.tsv"
+    },
+    {
+      "minCount": 500,
+      "states": 1776,
+      "visits": 8228838,
+      "vStart": 7479.535222694896,
+      "vKeepDefaultStart": 7059.510921608065,
+      "predictedGain": 420.02430108683166,
+      "chosenShareByVisits": {
+        "x0.5": 0.14240151525646755,
+        "x0.75": 0.28618998210926017,
+        "x1": 0.2681771107901261,
+        "x1.33": 0.25631395344032776,
+        "x2": 0.04691743840381837
+      },
+      "path": [],
+      "policy": "target/rl-value/level-research5-lean/policy-b3-m500.tsv"
+    }
+  ]
+}
