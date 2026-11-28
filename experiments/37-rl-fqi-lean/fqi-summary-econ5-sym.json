@@ -1,0 +1,65 @@
+{
+  "tool": "rl-value fit-fqi",
+  "actions": "econ5-sym",
+  "features": [
+    "1",
+    "cities",
+    "income",
+    "units",
+    "levels",
+    "techs",
+    "income^2",
+    "techs^2",
+    "cities*income",
+    "income*techs",
+    "units*income"
+  ],
+  "ridge": 0.0001,
+  "trainSetup": {
+    "model": "greedy-full-probe-perf-r15-lean",
+    "opp": "greedy-full-probe-perf-r15,greedy-full-probe-perf,greedy-full-probe-perf",
+    "players": 4,
+    "tribe": "xinxi",
+    "difficulty": "crazy",
+    "humanLearner": true,
+    "mode": "perfection",
+    "mapSize": 16,
+    "mapType": "continents",
+    "seedStart": 1,
+    "games": 300000,
+    "driver": "walk",
+    "actions": [
+      "x0.5",
+      "x0.75",
+      "x1",
+      "x1.33",
+      "x2"
+    ],
+    "actionSet": "econ5-sym",
+    "boost": 2.0
+  },
+  "trainFiles": [
+    "/Users/davidwunsch/VSCode/polytopia-ai-research/.claude/worktrees/rl-full-state-vi/engine/target/rl-value/econ5-sym-lean-walk.tsv"
+  ],
+  "trainGames": 300000,
+  "runs": [
+    {
+      "minCount": 100,
+      "models": 148,
+      "r2": 0.85878911046897,
+      "vStart": 7249.693193956876,
+      "vKeepDefaultStart": 7010.114379225565,
+      "predictedGain": 239.57881473131056,
+      "policy": "target/rl-value/fqi-econ5-sym-lean/policy-fqi-m100.json"
+    },
+    {
+      "minCount": 1000,
+      "models": 148,
+      "r2": 0.85878911046897,
+      "vStart": 7249.693193956876,
+      "vKeepDefaultStart": 7010.114379225565,
+      "predictedGain": 239.57881473131056,
+      "policy": "target/rl-value/fqi-econ5-sym-lean/policy-fqi-m1000.json"
+    }
+  ]
+}

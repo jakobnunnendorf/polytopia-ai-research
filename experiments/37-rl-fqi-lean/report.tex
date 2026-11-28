@@ -64,24 +64,136 @@ rl-gate --candidate rl-policy:.../policy-fqi-<set>-mM.json --base rl-policy:expe
 \section{Results}
 \ExpResults
 
-\todo{claude}{After the runs.}
+All numbers are copied from \texttt{fqi-summary-*.json}, \texttt{val-*.json}, \texttt{eval-*.json} and the
+\texttt{rl-gate} JSONs in this folder (28 Nov 2026; per-seed rows dropped, the runs are deterministic). The data are
+34's, 35's and 36's walk games (about 8.5M rows each); each fit takes seconds.
+
+\paragraph{Fits and validation} (2{,}000 validation seeds against Probe Lean, base mean 7{,}611). Min-count 100 and
+1{,}000 give the same models (every (turn, level) with a model has more than 1{,}000 samples), so the same policy;
+1{,}000 is listed.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+data & models & $R^2$ & $V(\text{start})$ & predicted gain & validation mean $d$ & better / worse \\
+\midrule
+34 economy  & 148 of 150 & 0.859 & 7{,}250 & $+240$ & $-49$ & 680 / 812 \\
+35 research & 148 of 150 & 0.858 & 7{,}418 & $+435$ & $-35$ & 816 / 840 \\
+36 joint    & 734 of 750 & 0.860 & 7{,}807 & $+830$ & $-50$ & 803 / 905 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Evaluation seeds} (10{,}000, \texttt{rl-gate}; Probe Lean 7{,}499, p10 1{,}530; the tabular policies:
+34 (turn, level) $m=500$ 7{,}454, 35 (turn, level, income) $m=100$ 7{,}469, 36 (turn, levels) $m=500$ 7{,}470):
+
+\begin{center}\small
+\begin{tabular}{llrrrrrl}
+\toprule
+fitted Q on & base & mean & mean $d$ (99\% bounds) & better / worse & sign $p$ & p10 & verdict \\
+\midrule
+34 economy  & Probe Lean & 7{,}456 & $-44$ ($-73$, $-14$) & 3{,}483 / 4{,}060 & 1.0  & 1{,}550 & FAIL (mean) \\
+35 research & Probe Lean & 7{,}498 & $-1$ ($-39$, $+38$)  & 4{,}160 / 4{,}248 & 0.83 & 1{,}610 & FAIL (sign) \\
+36 joint    & Probe Lean & 7{,}474 & $-26$ ($-63$, $+12$) & 4{,}169 / 4{,}448 & 1.0  & 1{,}619.5 & FAIL (sign) \\
+34 economy  & 34 table   & & $+2$ ($-30$, $+34$)  & 3{,}931 / 4{,}128 & 0.99 & & FAIL (sign) \\
+35 research & 35 table   & & $+29$ ($+1$, $+57$)  & 3{,}768 / 3{,}491 & $6\cdot10^{-4}$ & & \textbf{PASS} \\
+36 joint    & 36 table   & & $+3$ ($-35$, $+42$)  & 4{,}418 / 4{,}408 & 0.46 & & FAIL (sign) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+15 opponents against Probe Lean (information only): economy $-19$ ($-69$, $+31$), research $+59$ ($-9$, $+126$;
+1{,}072 better, 931 worse, sign $p = 9\cdot10^{-4}$), joint $+22$ ($-31$, $+75$).
 
 \section{Behaviour}
-\todo{claude}{The levels the policies choose, and how they depend on the state.}
-\todo{jakob}{What you saw in the live games, if you watched any.}
+Mean factors by turn on the evaluation seeds (\texttt{eval-*.json}):
+
+\begin{center}\small
+\begin{tabular}{llccccccc}
+\toprule
+data & factor & 0--4 & 5--9 & 10--14 & 15--19 & 20--24 & 25--29 & all \\
+\midrule
+34 economy  & economy  & 1.60 & 1.62 & 1.14 & 1.00 & 0.74 & 1.23 & 1.22 \\
+35 research & research & 0.60 & 0.57 & 0.93 & 1.28 & 1.52 & 0.95 & 0.98 \\
+36 joint    & economy  & 0.70 & 1.03 & 1.02 & 1.02 & 0.76 & 1.01 & 0.92 \\
+            & research & 0.61 & 0.66 & 0.94 & 1.39 & 1.39 & 0.90 & 0.98 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The research policy is the smoothest ramp of the line: $\times0.5$ on a third of the turns, mostly in turns 1--9, a
+steady rise to 1.67 at turns 21--22, and back to 0.79 by turn 29. The joint policy learns the same research ramp
+(peak 1.59 at turn 20) and keeps the economy near $\times1$ except low in turns 0--4 and 20--24. The economy
+policy builds more than any table did (mean 1.22; $\times2$ on 24\% of the turns), high early and again at the end.
+
+\textbf{The levels depend on the state.} Best level by income third, on the walk states of the data (first 1.5M
+rows; argmax over all levels; \texttt{state-dependence.py}):
+
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+turn & income third (mean) & research policy & economy policy \\
+\midrule
+5  & low (2.7)   & $\times0.5$ 89\%  & $\times2$ 71\% \\
+5  & high (5.5)  & $\times0.5$ 82\%  & $\times1.33$ 73\% \\
+12 & low (6.5)   & spread ($\times0.75$ 26\%, $\times1.33$ 23\%) & spread ($\times0.75$ 36\%, $\times1.33$ 33\%) \\
+12 & high (13.7) & $\times1.33$ 57\% & $\times0.75$ 38\% \\
+20 & low (10.4)  & $\times1$ 53\%    & $\times1$ 66\% \\
+20 & high (23.5) & $\times2$ 90\%    & $\times0.5$ 72\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Late in the game, a rich learner is told to stop building and research at $\times2$; a poor one stays at
+$\times1$ for both. This is the kind of state-dependent choice a (turn, level) table cannot make.
 
 \section{Interpretation}
-\todo{claude}{Why the result came out this way, and whether the prediction held.}
-\todo{jakob}{Your reading: agree, disagree, what is missing?}
+\textbf{Prediction 1 (better than the table on at least two of the three data sets): wrong}: on one (research,
+$+29$, PASS), level on the other two ($+2$, $+3$).
+\textbf{Prediction 2 (on the joint data, a PASS against Probe Lean): wrong}: $-26$.
+\textbf{Prediction 3 (predicted gain exceeds the measured gain by less than 150 on all three): wrong}, and by more
+than the tables: $+240$ against $-44$, $+435$ against $-1$, $+830$ against $-26$.
+\textbf{Prediction 4 (on the economy data, no PASS against Probe Lean): right}.
+
+\textbf{A function of the state helps a little, where there was something to time.} On the research data the
+fitted-Q policy beats the table by $+29$ on significantly more seeds, and draws level with Probe Lean on the mean
+($-1$) with a better lower tail (p10 1{,}610 against 1{,}530) and $+59$ against 15 opponents. Its choices react to
+income as the game would suggest. On the economy data, where 34 found no timing gain at all, it gains nothing over
+the table either. So the full state recovers part of what the tables lost, but the base is close to the best this
+action set can do: no version beats Probe Lean.
+
+\textbf{The model is still optimistic, more so than the tables.} A linear model with 11 features per (turn, level)
+fits the walk data well ($R^2$ 0.86), but the max in the backup picks the level whose model happens to extrapolate
+highest for the state, so the bias grows with the number of levels ($+830$ on 25 levels). The backward fit also
+extrapolates: the walk rarely holds a far level long, so a state reached by holding it is outside the data its
+model was fitted on. Fitted Q-iteration removes the missing history from the state, but not the data's: the data still
+come from a random walk around Probe Lean.
+
+\textbf{The lower tail rises in all three.} Every fitted-Q policy has a higher p10 than Probe Lean (1{,}550, 1{,}610,
+1{,}619.5 against 1{,}530) while the mean stays equal or falls: reacting to a poor state helps the worst games and
+costs some of the best (the 90th percentile falls from 10{,}885 to 10{,}800--10{,}845).
 
 \section{Threats to validity}
-\todo{claude}{Two or three concrete threats.}
+\begin{itemize}
+  \item \emph{Same data as the tables.} The comparison with 34--36 isolates the learner (table against function),
+        but both inherit the walk's coverage; a policy far from the walk's typical path is evaluated on few samples.
+  \item \emph{One feature set and ridge.} The 11 features and ridge $10^{-4}$ were set before any run and not tuned;
+        a richer or regularised model could be less optimistic. The min-count did not matter here.
+  \item \emph{The base was tuned on the check seeds} (as in 34--36), and the opponents are unchanged.
+\end{itemize}
 
 \section{Verdict and next step}
-\todo{claude}{Kept or not, and the next experiment this suggests.}
+\textbf{Not kept}: no fitted-Q policy passes against Probe Lean ($-44$, $-1$, $-26$). The research version beats its
+table ($+29$, PASS) and ties with Probe Lean with a better lower tail, which is the best learned level policy on
+Probe Lean so far, but the gate's reference is Probe Lean. Next: option B, a value function of the full state used
+\emph{inside} the bot's spending moves (each purchase scored by the change in learned value), so that the learned
+values act on single decisions instead of a level that moves one step per turn.
 
 \section{Notes for the paper}
-\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+Draft claim: replacing the (turn, level) table by fitted Q-iteration over the full state lets the level react to
+the game (a rich learner researches at $\times2$ late, a poor one stays at $\times1$) and beats the table on the
+research data ($+29$), but does not beat the tuned base; the max over linear models stays optimistic ($+240$ to
+$+830$ predicted, $-44$ to $-1$ measured). Carried by the evaluation table and the state-dependence table.
 \todo{jakob}{Is this worth a place in the paper? Where?}
 
 \end{document}
