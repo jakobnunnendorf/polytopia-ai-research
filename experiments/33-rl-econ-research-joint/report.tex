@@ -1,0 +1,88 @@
+% Experiment report. Fixed sections: see experiments/TEMPLATE/report.tex and experiments/README.md.
+% Build: npm run experiment:report -- 33-rl-econ-research-joint
+\documentclass{../polyexp}
+\begin{document}
+\input{generated}
+\ExpHeader
+
+\section{Question and hypothesis}
+\textbf{The idea (David, 28 Nov 2026, issue \#166).} Experiment 32 showed that 29's economy schedule and 31's research
+schedule cancel when played together ($-27$ against r15, $-222$ against economy alone): both shift the same star
+budget from builds to techs, and each was learned with the other weight at r15's value. This experiment learns the
+two levels \emph{jointly}: the state holds both levels, so value iteration can learn how much research pays at a
+given economy level, and the reverse. Does a joint policy beat the better single-factor policy?
+
+\textbf{Prediction} (before any run of this experiment):
+\begin{enumerate}
+  \item \emph{The best fixed pair is moderate.} In the action check (each of the 25 pairs every turn), the best
+        pair has at most one factor at its extreme (economy $\times0.25$ or research $\times2$), and the corner
+        (economy $\times0.25$, research $\times2$) is below r15.
+  \item \emph{The joint policy passes against r15}, with a mean gain between $+150$ and $+300$.
+  \item \emph{It does not beat economy alone.} Against 29's policy it is within $\pm80$ and does not pass. The joint
+        state has five times the levels on the same data, so its estimates are noisier and its maxima more biased.
+  \item \emph{It does not combine the extremes.} Without income in the state, the path is at economy $\le\times0.5$
+        and research $\times2$ at the same time on at most 5 of the 30 turns.
+  \item \emph{The model is more optimistic than in 29 and 31}: its predicted gain exceeds $+700$.
+\end{enumerate}
+\textbf{Against the prediction:} a PASS against 29's policy would mean that the joint state finds an interaction the
+single-factor policies cannot, the first gain from learning two factors at once.
+
+\section{Mechanism}
+The pair level set \texttt{econ-research25} of experiment 32 (\texttt{rl\_value::strategic}): an economy level (econ5:
+$\times0.25$, $\times0.5$, $\times0.75$, $\times1$, $\times1.5$) and a research level (research5: $\times0.5$,
+$\times0.75$, $\times1$, $\times1.33$, $\times2$), index economy $\cdot 5$ + research, from $(\times1, \times1)$ = r15
+bit for bit. Each learner turn the action is a pair of moves, one step down, stay or one step up for each level: 9
+actions in the interior of the grid.
+
+\textbf{State}: (turn, level pair before the turn) and (turn, level pair, income / 3), as in 29 with the pair in place
+of the single level. \textbf{Value iteration}: \texttt{rl-value fit-level}, certainty-equivalence model, $\gamma = 1$,
+one backward sweep, min-count $m$; its per-action arrays are now sized by the action set (25 levels; a test checks the
+pair). \textbf{Data}: a random walk over both levels from $(\times1, \times1)$, each level moving down, staying or up
+with equal chance, independently (\texttt{--driver walk}).
+
+\section{Setup}
+As experiments 29 and 31: learner base \texttt{greedy-full-probe-perf-r15}; opponents r15, probe-perf and the anchor
+probe-perf, shuffled per seed; Perfection, 16$\times$16 Continents, 4 players, Crazy, learner Xin-xi in the human seat.
+Seeds as in 29: training $1\dots300{,}000$, action check $600{,}000{,}000\dots$ (2{,}000), validation
+$700{,}000{,}000\dots$ (2{,}000), evaluation $10^9\dots$ (10{,}000). The same 300k training games as in 29--31, so the
+data per state-action is about a fifth of theirs. The min-count is chosen per state version on the validation seeds
+(best mean).
+
+Commands (from \texttt{engine/}):
+\begin{verbatim}
+B=./target/release/rl-value; R=target/rl-value; E=../experiments/33-rl-econ-research-joint
+A=econ-research25
+$B check --actions $A --games 2000 --seed-start 600000000 --out $E/check.json
+$B collect --actions $A --driver walk --games 300000 --seed-start 1 --out $R/$A-walk.tsv
+$B fit-level --train $R/$A-walk.tsv --income-bucket 0 --min-count 20,100,500 --out $R/level-$A
+$B fit-level --train $R/$A-walk.tsv --income-bucket 3 --min-count 20,100,500 --out $R/level-$A
+$B eval --actions $A --policy $R/level-$A/policy-bB-mM.tsv --n 2000 --seed-start 700000000 --out $E/val-bB-mM.json
+rl-gate --candidate rl-policy:experiments/33-rl-econ-research-joint/policy-bB-mM.tsv --base greedy-full-probe-perf-r15
+rl-gate --candidate rl-policy:.../policy-bB-mM.tsv --base rl-policy:experiments/29-rl-econ-level/policy-b0-m500.tsv
+rl-gate --candidate rl-policy:.../policy-bB-mM.tsv --base rl-policy:experiments/31-rl-research-level/policy-b0-m500.tsv
+\end{verbatim}
+
+\section{Results}
+\ExpResults
+
+\todo{claude}{After the runs.}
+
+\section{Behaviour}
+\todo{claude}{The learned schedule (both factors by turn) of both versions.}
+\todo{jakob}{What you saw in the live games, if you watched any.}
+
+\section{Interpretation}
+\todo{claude}{Why the result came out this way, and whether the prediction held.}
+\todo{jakob}{Your reading: agree, disagree, what is missing?}
+
+\section{Threats to validity}
+\todo{claude}{Two or three concrete threats.}
+
+\section{Verdict and next step}
+\todo{claude}{Kept or not, and the next experiment this suggests.}
+
+\section{Notes for the paper}
+\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+\todo{jakob}{Is this worth a place in the paper? Where?}
+
+\end{document}
