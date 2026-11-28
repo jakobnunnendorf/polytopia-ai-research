@@ -1,0 +1,223 @@
+% Experiment report. Fixed sections: see experiments/TEMPLATE/report.tex and experiments/README.md.
+% Build: npm run experiment:report -- 33-rl-econ-research-joint
+\documentclass{../polyexp}
+\begin{document}
+\input{generated}
+\ExpHeader
+
+\section{Question and hypothesis}
+\textbf{The idea (David, 28 Nov 2026, issue \#166).} Experiment 32 showed that 29's economy schedule and 31's research
+schedule cancel when played together ($-27$ against r15, $-222$ against economy alone): both shift the same star
+budget from builds to techs, and each was learned with the other weight at r15's value. This experiment learns the
+two levels \emph{jointly}: the state holds both levels, so value iteration can learn how much research pays at a
+given economy level, and the reverse. Does a joint policy beat the better single-factor policy?
+
+\textbf{Prediction} (before any run of this experiment):
+\begin{enumerate}
+  \item \emph{The best fixed pair is moderate.} In the action check (each of the 25 pairs every turn), the best
+        pair has at most one factor at its extreme (economy $\times0.25$ or research $\times2$), and the corner
+        (economy $\times0.25$, research $\times2$) is below r15.
+  \item \emph{The joint policy passes against r15}, with a mean gain between $+150$ and $+300$.
+  \item \emph{It does not beat economy alone.} Against 29's policy it is within $\pm80$ and does not pass. The joint
+        state has five times the levels on the same data, so its estimates are noisier and its maxima more biased.
+  \item \emph{It does not combine the extremes.} Without income in the state, the path is at economy $\le\times0.5$
+        and research $\times2$ at the same time on at most 5 of the 30 turns.
+  \item \emph{The model is more optimistic than in 29 and 31}: its predicted gain exceeds $+700$.
+\end{enumerate}
+\textbf{Against the prediction:} a PASS against 29's policy would mean that the joint state finds an interaction the
+single-factor policies cannot, the first gain from learning two factors at once.
+
+\section{Mechanism}
+The pair level set \texttt{econ-research25} of experiment 32 (\texttt{rl\_value::strategic}): an economy level (econ5:
+$\times0.25$, $\times0.5$, $\times0.75$, $\times1$, $\times1.5$) and a research level (research5: $\times0.5$,
+$\times0.75$, $\times1$, $\times1.33$, $\times2$), index economy $\cdot 5$ + research, from $(\times1, \times1)$ = r15
+bit for bit. Each learner turn the action is a pair of moves, one step down, stay or one step up for each level: 9
+actions in the interior of the grid.
+
+\textbf{State}: (turn, level pair before the turn) and (turn, level pair, income / 3), as in 29 with the pair in place
+of the single level. \textbf{Value iteration}: \texttt{rl-value fit-level}, certainty-equivalence model, $\gamma = 1$,
+one backward sweep, min-count $m$; its per-action arrays are now sized by the action set (25 levels; a test checks the
+pair). \textbf{Data}: a random walk over both levels from $(\times1, \times1)$, each level moving down, staying or up
+with equal chance, independently (\texttt{--driver walk}).
+
+\section{Setup}
+As experiments 29 and 31: learner base \texttt{greedy-full-probe-perf-r15}; opponents r15, probe-perf and the anchor
+probe-perf, shuffled per seed; Perfection, 16$\times$16 Continents, 4 players, Crazy, learner Xin-xi in the human seat.
+Seeds as in 29: training $1\dots300{,}000$, action check $600{,}000{,}000\dots$ (2{,}000), validation
+$700{,}000{,}000\dots$ (2{,}000), evaluation $10^9\dots$ (10{,}000). The same 300k training games as in 29--31, so the
+data per state-action is about a fifth of theirs. The min-count is chosen per state version on the validation seeds
+(best mean).
+
+Commands (from \texttt{engine/}):
+\begin{verbatim}
+B=./target/release/rl-value; R=target/rl-value; E=../experiments/33-rl-econ-research-joint
+A=econ-research25
+$B check --actions $A --games 2000 --seed-start 600000000 --out $E/check.json
+$B collect --actions $A --driver walk --games 300000 --seed-start 1 --out $R/$A-walk.tsv
+$B fit-level --train $R/$A-walk.tsv --income-bucket 0 --min-count 20,100,500 --out $R/level-$A
+$B fit-level --train $R/$A-walk.tsv --income-bucket 3 --min-count 20,100,500 --out $R/level-$A
+$B eval --actions $A --policy $R/level-$A/policy-bB-mM.tsv --n 2000 --seed-start 700000000 --out $E/val-bB-mM.json
+rl-gate --candidate rl-policy:experiments/33-rl-econ-research-joint/policy-bB-mM.tsv --base greedy-full-probe-perf-r15
+rl-gate --candidate rl-policy:.../policy-bB-mM.tsv --base rl-policy:experiments/29-rl-econ-level/policy-b0-m500.tsv
+rl-gate --candidate rl-policy:.../policy-bB-mM.tsv --base rl-policy:experiments/31-rl-research-level/policy-b0-m500.tsv
+\end{verbatim}
+
+\section{Results}
+\ExpResults
+
+All numbers are copied from \texttt{check.json}, \texttt{level-summary-b*.json}, \texttt{val-*.json},
+\texttt{eval-*.json} and the \texttt{rl-gate} JSONs in this folder (28 Nov 2026; per-seed rows dropped, the runs are
+deterministic). Data: 300{,}000 games with a random walk over both levels on r15, 8{,}486{,}515 rows, 1{,}437\,s on
+10 threads. States: 705 without income, 8{,}045 with income / 3.
+
+\paragraph{Action check} (2{,}000 check seeds, each pair every turn; r15 7{,}148). Mean score by pair, difference to
+r15 in brackets:
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+economy $\backslash$ research & $\times0.5$ & $\times0.75$ & $\times1$ & $\times1.33$ & $\times2$ \\
+\midrule
+$\times0.25$ & \textbf{7{,}514} ($+366$) & 7{,}380 ($+232$) & 7{,}208 ($+60$)  & 7{,}091 ($-57$)  & 6{,}644 ($-504$) \\
+$\times0.5$  & 7{,}190 ($+42$)  & 7{,}440 ($+292$) & 7{,}457 ($+309$) & 7{,}355 ($+207$) & 6{,}901 ($-247$) \\
+$\times0.75$ & 6{,}864 ($-284$) & 7{,}179 ($+31$)  & 7{,}335 ($+187$) & 7{,}405 ($+257$) & 7{,}089 ($-59$) \\
+$\times1$    & 6{,}725 ($-423$) & 6{,}854 ($-294$) & 7{,}148 (r15)    & 7{,}237 ($+89$)  & 7{,}112 ($-36$) \\
+$\times1.5$  & 6{,}690 ($-458$) & 6{,}678 ($-470$) & 6{,}835 ($-313$) & 6{,}934 ($-214$) & 7{,}015 ($-133$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The best fixed pair is economy $\times0.25$ with research $\times0.5$ (1{,}122 better, 763 worse; 2.56 cities, 17.0
+income, 12.3 units, 20.4 techs against r15's 2.62, 17.1, 11.6, 19.3). The good pairs lie on a diagonal: the less
+economy, the less research pays.
+
+\paragraph{Value iteration and validation} (2{,}000 validation seeds against r15, base mean 7{,}282):
+
+\begin{center}\small
+\begin{tabular}{lrrrrrr}
+\toprule
+version & $m$ & $V(\text{start})$ & keep $(\times1, \times1)$ & predicted gain & validation mean $d$ & better / worse \\
+\midrule
+(turn, levels)          & 20, 100, 500 & 7{,}526 & 6{,}439 & $+1{,}088$ & $+69$  & 1{,}010 / 858 \\
+(turn, levels, income)  & 20           & 8{,}698 & 6{,}563 & $+2{,}135$ & $+122$ & 1{,}038 / 822 \\
+                        & 100          & 8{,}315 & 6{,}563 & $+1{,}752$ & $+141$ & 1{,}027 / 812 \\
+                        & 500          & 7{,}252 & 6{,}563 & $+689$     & $+47$  & 984 / 764 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chosen: $m = 500$ without income (the three are the same policy), $m = 100$ with income.
+
+\paragraph{Evaluation seeds} (10{,}000, \texttt{rl-gate}; r15 7{,}199, 29's economy policy 7{,}394, 31's research
+policy 7{,}351). The fixed pair (\texttt{schedule-static-e0.25-r0.5.tsv}: one step per part from $(\times1, \times1)$,
+at $(\times0.25, \times0.5)$ from turn 2) was written after the check and before its gates.
+
+\begin{center}\small
+\begin{tabular}{llrrrrl}
+\toprule
+candidate & base & mean & mean $d$ (99\% bounds) & better / worse & sign $p$ & verdict \\
+\midrule
+joint (turn, levels)         & r15 & 7{,}285 & $+86$ ($+42$, $+131$)    & 5{,}060 / 4{,}284 & $5\cdot10^{-16}$ & PASS \\
+joint (turn, levels, income) & r15 & 7{,}347 & $+148$ ($+103$, $+193$)  & 5{,}123 / 4{,}099 & $8\cdot10^{-27}$ & PASS \\
+joint (turn, levels)         & 29 economy  & & $-109$ ($-147$, $-71$) & 4{,}083 / 4{,}904 & 1.0 & FAIL \\
+joint (turn, levels, income) & 29 economy  & & $-47$ ($-87$, $-7$)    & 4{,}332 / 4{,}710 & 1.0 & FAIL \\
+joint (turn, levels)         & 31 research & & $-66$ ($-110$, $-22$)  & 4{,}229 / 5{,}110 & 1.0 & FAIL \\
+joint (turn, levels, income) & 31 research & & $-4$ ($-48$, $+39$)    & 4{,}368 / 4{,}935 & 1.0 & FAIL \\
+joint (turn, levels, income) & joint (turn, levels) & & $+62$ ($+23$, $+100$) & 4{,}676 / 4{,}335 & $2\cdot10^{-4}$ & FAIL (p10) \\
+\midrule
+fixed pair $(\times0.25, \times0.5)$ & r15 & \textbf{7{,}490} & $+291$ ($+243$, $+339$) & 5{,}637 / 3{,}823 & $3\cdot10^{-78}$ & \textbf{PASS} \\
+fixed pair $(\times0.25, \times0.5)$ & 29 economy & & $+96$ ($+55$, $+137$) & 4{,}860 / 4{,}205 & $3\cdot10^{-12}$ & FAIL (p10) \\
+joint (turn, levels, income) & fixed pair & & $-143$ ($-182$, $-105$) & 3{,}956 / 5{,}029 & 1.0 & FAIL \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+p10: joint 1{,}515 and 1{,}490, fixed pair 1{,}520, against r15's 1{,}480 and 29's 1{,}535: the fixed pair fails its
+gate against 29 on the lower-tail guard by 15 points. 15 opponents against r15 (information only): joint $+84$ and
+$+19$, fixed pair $+137$ ($+66$, $+209$).
+
+\section{Behaviour}
+Mean factors by turn on the evaluation seeds (\texttt{eval-b*.json}):
+
+\begin{center}\small
+\begin{tabular}{llccccccc}
+\toprule
+version & factor & 0--4 & 5--9 & 10--14 & 15--19 & 20--24 & 25--29 & all \\
+\midrule
+(turn, levels)         & economy  & 0.65 & 0.55 & 0.50 & 0.60 & 0.55 & 0.75 & 0.60 \\
+                       & research & 1.40 & 0.90 & 1.22 & 1.26 & 1.33 & 1.02 & 1.19 \\
+(turn, levels, income) & economy  & 0.46 & 0.57 & 0.64 & 0.55 & 0.48 & 0.58 & 0.55 \\
+                       & research & 0.82 & 1.03 & 1.14 & 1.37 & 1.34 & 1.22 & 1.15 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both policies stay near the diagonal of good fixed pairs: (e0.5, r1.33), (e0.75, r1), (e0.75, r1.33) and (e0.5, r1)
+take 62\% of the turns without income. The path without income zigzags (economy down to $\times0.25$ at turns 5 and 10 and back to
+$\times0.75$ at turns 7, 8 and 12; research $\times2$ at turns 2, 14 and 20, $\times0.75$ at 6, 9 and 11). Neither policy
+ever plays the best fixed pair: $(\times0.25, \times0.5)$ is on 0\% of the turns without income and 2.8\% with.
+
+\section{Interpretation}
+\textbf{Prediction 1 (best pair moderate, at most one factor at $\times0.25$ or $\times2$; corner $(\times0.25,
+\times2)$ below r15): right by the letter, wrong in spirit.} The corner is $-504$. But the best pair is the other
+corner of the grid, both factors at their lowest; the prediction had not considered that research might best go
+\emph{down} with economy.
+\textbf{Prediction 2 (PASS against r15, $+150$ to $+300$): wrong} on the size: both pass, but with $+86$ and $+148$.
+\textbf{Prediction 3 (within $\pm80$ of 29, no PASS): right} for the version with income ($-47$), not for the one
+without ($-109$).
+\textbf{Prediction 4 (economy $\le\times0.5$ with research $\times2$ on at most 5 turns): right} (2 turns).
+\textbf{Prediction 5 (predicted gain above $+700$): right} ($+1{,}088$ and $+1{,}752$).
+
+\textbf{The interaction is real and large, but value iteration did not find it.} The check shows the two factors
+interact strongly: at r15's economy, research $\times0.5$ costs 423 points; at economy $\times0.25$ it gains 306 over
+research $\times1$. A fixed pair that uses this, $(\times0.25, \times0.5)$, beats r15 by $+291$, the largest gain
+against r15 in this line of experiments, and beats 29's learned economy policy by $+96$ on the mean. The joint
+policy plays near the diagonal of good pairs but never at its best end, and loses to that fixed pair by 143 points.
+
+\textbf{Why the learned policy misses the corner.} The state (turn, levels) does not record what the earlier levels
+built up: the reward of a turn at a given pair depends on the history that led there. A random walk from
+$(\times1, \times1)$ reaches $(\times0.25, \times0.5)$ only after five steps and rarely stays there, so the data at
+that corner come from games that spent most of the game elsewhere, not from games that sat in the corner from turn
+2. The model therefore values the corner as a short visit, not as a strategy, and the bias grows with the distance
+from the start. In 29 the same bias was mild (one dimension, the best level two steps away); with 25 pairs it hides
+the best region. The model's predicted gains ($+1{,}088$, $+1{,}752$) against $+86$ and $+148$ measured show how
+far its values are off.
+
+\textbf{Reading of the fixed pair.} Lowering both factors makes the bot's other move types (army, expansion) weigh
+relatively more: it trains more units (12.3 against 11.6) and still ends with more techs (20.4 against 19.3), because
+the stars not spent on buildings go to techs and units. This is a weight tuning of r15 for Perfection, found by a
+grid of 25 fixed pairs on the check seeds, not by reinforcement learning.
+
+\section{Threats to validity}
+\begin{itemize}
+  \item \emph{The fixed pair was chosen on the check seeds} as the best of 25. The evaluation seeds are separate, so
+        its evaluation is not biased by the choice, but the comparison with the learned policies is a grid search
+        against value iteration, not RL against RL.
+  \item \emph{Data per state.} The same 300k games as in 29 and 31 spread over five times the levels; with income
+        in the state (8{,}045 states) many actions have few samples, which raises the maximisation bias. More data
+        would reduce noise but not the history bias above.
+  \item \emph{The lower-tail guard.} The fixed pair beats 29 on the mean and the sign test, and fails only because
+        its p10 is 15 points lower; a re-run on more seeds could flip that.
+\end{itemize}
+
+\section{Verdict and next step}
+\textbf{Not kept}: the joint policies pass against r15 ($+86$, $+148$) but are worse than 29's economy policy
+($-109$, $-47$), and the better one does not beat 31's research policy ($-4$). Learning both levels jointly with
+this state does not beat learning one. The experiment's finding is the interaction: the fixed pair economy
+$\times0.25$, research $\times0.5$ passes against r15 with $+291$ (best in this line) and gains $+96$ over 29, though
+it fails that gate on the p10 guard.
+
+Next step (one idea): make the fixed pair the base bot (r15 with build $\times0.25$ and research $\times0.5$, a
+greedy model), gate it against r15 and 29 as a model, and run the level experiments on top of it; then any gain is
+timing, not tuning. Alternatively, fix the state: add a summary of past levels (e.g.\ the mean economy level so
+far, bucketed), so that the reward of a turn depends only on the state.
+
+\section{Notes for the paper}
+Draft claim: economy and research interact (research pays less the less the bot builds), and a joint state can in
+principle represent that, but certainty-equivalence value iteration over (turn, levels) trained on a random walk
+values far-away levels as short visits, so it misses the best region; the best fixed pair ($+291$ against r15) beats
+the learned joint policy by 143 points. Carried by the 5$\times$5 check table and the evaluation table; with 29, 31
+and 32 it shows where a state without history breaks.
+\todo{jakob}{Is this worth a place in the paper? Where?}
+
+\end{document}
