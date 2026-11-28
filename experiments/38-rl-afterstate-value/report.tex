@@ -16,8 +16,8 @@ to spending (research, train, build, upgrade); unit moves and attacks are untouc
 \textbf{Prediction} (before any run of this experiment):
 \begin{enumerate}
   \item \emph{The value fits}: on the held-out tenth of the games, $R^2 \ge 0.8$ for the rest-of-game score.
-  \item \emph{The sweep has an inside optimum}: the weakest weight ($0.0125$) is within $\pm30$ of Probe Lean on
-        the validation seeds, the strongest ($0.2$) loses at least 100.
+  \item \emph{The sweep has an inside optimum}: the weakest weight is within $\pm30$ of Probe Lean on
+        the validation seeds, the strongest loses at least 100.
   \item \emph{A small gain at best}: the chosen weight is between $-20$ and $+60$ against Probe Lean on the
         evaluation seeds and does \emph{not} pass the \#171 rule.
   \item \emph{It shifts spending to research}: at the chosen weight, the learner ends with at least 0.5 more techs
@@ -48,11 +48,17 @@ learner Xin-xi in the human seat. Data: 300{,}000 games of Probe Lean itself (\t
 seeds $1\dots300{,}000$). Candidates: Probe Lean's \texttt{model.json} with \texttt{value} and the fitted
 \texttt{valueModel} added (\texttt{candidates/value-*/model.json}).
 
-\emph{Sizing.} The term competes with Probe Lean's purchase scores: research about $35 \times 0.31 \approx 11$,
-training about 90, building a few points (type weight 0.19). A purchase's advantage is a few hundred points (a tech
-scores 100 per tier at once). Weights $0.0125, 0.025, 0.05, 0.1, 0.2$ ($\times2$ apart) give terms from a few points
-(can only break near ties) to about 50 (overrides most purchase choices); the weakest is included as the near-off
-point. Each weight is played on the 2{,}000 validation seeds ($700{,}000{,}000\dots$) with \texttt{rl-gate}; the best
+\emph{Sizing} (before any sweep run; the grid of the first draft, $0.0125\dots0.2$, was replaced after this check).
+The term competes with Probe Lean's purchase scores: research about 4--5, training about 110, building under 10
+(type weights 0.31 and 0.19), against moves at about 28 and captures at about 400; a purchase the bot rejects scores
+just below 0. The sizing run (\texttt{afterstate\_sizing} in \texttt{bot\_full.rs}, 40 Perfection games of Probe Lean,
+seat 0, value 0) gives the advantages under the fitted V: training $+1{,}050$ in turns 0--9, $+570$ in 10--19,
+$+110$ in 20--29; research $+110$ to $+150$; building $-30$ to $+6$; upgrading $+40$. At $0.05$ any research would
+gain about $+6$ and so be bought whatever the base thinks of it (a smoke run of that weight, with a V fitted on 34's
+walk data, lost 1{,}627 points on 200 seeds). The grid is therefore $0.00125, 0.0025, 0.005, 0.01, 0.02, 0.04$
+($\times2$ apart): at the weakest, research moves by about $0.15$ and training by about 1.3 (near off); at the
+strongest, research gains about 5 and early training about 40.
+Each weight is played on the 2{,}000 validation seeds ($700{,}000{,}000\dots$) with \texttt{rl-gate}; the best
 mean is gated once on the 10{,}000 evaluation seeds; behaviour from \texttt{rl-value check} on the 2{,}000 check seeds.
 
 Commands (from \texttt{engine/}):

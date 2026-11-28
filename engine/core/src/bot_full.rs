@@ -683,6 +683,56 @@ mod tests {
         assert_eq!(back, on);
     }
 
+    /// experiment 38 sizing (run by hand): AFTERSTATE_MODEL=<model.json with full.valueModel> cargo test --release
+    /// -p polycore afterstate_sizing -- --ignored --nocapture. Plays 40 Perfection games (16x16 continents, 4 seats,
+    /// the model with value 0 everywhere) and prints, by purchase type and turn band of seat 0, the mean base score,
+    /// the mean advantage (score gained + V(after) - V(before)) and its spread.
+    #[test]
+    #[ignore]
+    fn afterstate_sizing() {
+        let path = std::env::var("AFTERSTATE_MODEL").expect("AFTERSTATE_MODEL=<model.json>");
+        let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let mut w = full_weights(&v["full"]).unwrap();
+        let model = w.value_model.clone().expect("the model has no full.valueModel");
+        w.value = 0.0;
+        // (type, band) -> (n, sum base, sum adv, sum adv^2, sum adv - best adv of the step)
+        let mut acc: std::collections::BTreeMap<(&str, usize), (f64, f64, f64, f64, f64)> = Default::default();
+        for seed in 1..=40 {
+            let mut s = crate::state::create_game(&crate::state::NewGameOptions {
+                map_size: Some(16), players: 4, mode: GameMode::Perfection, difficulty: None, seed: 900_000_000 + seed,
+                humans: Some(vec![]), map_type: Some(crate::mapgen::MapType::Continents), clans: None, turn_limit: None,
+            })
+            .unwrap();
+            let mut steps = 0;
+            while !s.over && steps < 20_000 {
+                if s.current == 0 {
+                    let band = (s.turn.max(0) as usize / 10).min(2);
+                    let mut rows = vec![];
+                    for a in legal_actions(&s) {
+                        if purchase_cost(&s, &a) == 0 {
+                            continue;
+                        }
+                        let ty = match a { Action::Research { .. } => "research", Action::Train { .. } => "train", Action::Build { .. } => "build", _ => "upgrade" };
+                        rows.push((ty, score_full(&s, &a, &w), afterstate_advantage(&s, &a, &model)));
+                    }
+                    let best = rows.iter().map(|r| r.2).fold(f64::NEG_INFINITY, f64::max);
+                    for (ty, b, adv) in rows {
+                        let e = acc.entry((ty, band)).or_default();
+                        *e = (e.0 + 1.0, e.1 + b, e.2 + adv, e.3 + adv * adv, e.4 + adv - best);
+                    }
+                }
+                let a = full_bot_step(&s, &w);
+                apply_action(&mut s, &a).unwrap();
+                steps += 1;
+            }
+        }
+        println!("type      turns   n       base   advantage (sd)   advantage - best of the step");
+        for ((ty, band), (n, b, a, aa, d)) in acc {
+            let m = a / n;
+            println!("{ty:9} {:>2}-{:<2} {n:>7}  {:>7.1}  {m:>8.1} ({:>6.1})  {:>8.1}", band * 10, band * 10 + 9, b / n, (aa / n - m * m).max(0.0).sqrt(), d / n);
+        }
+    }
+
     /// the engine API's JSON shape of the two new knobs (engine/api full_weights_to_json writes the same)
     fn full_weights_json_for_test(w: &FullWeights) -> serde_json::Value {
         serde_json::json!({"value": w.value, "valueModel": w.value_model.as_ref().map(|m| m.to_json())})

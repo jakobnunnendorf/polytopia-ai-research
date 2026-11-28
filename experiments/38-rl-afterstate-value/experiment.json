@@ -12,7 +12,7 @@
   "result": null,
   "question": "Does a value of the full state, learned by Monte Carlo from Probe Lean's own games, improve Probe Lean when each purchase (research, train, build, upgrade) is scored by its advantage under that value?",
   "change": "greedy-full knobs value (weight, default 0 = off) and valueModel (V_t(s) per turn, rl-value fit-v): each purchase gets value x (score gained + V_t(after) - V_t(before)); one step of policy improvement on Probe Lean",
-  "method": "300k games of Probe Lean itself (training seeds 1..300,000); fit-v (one linear model per turn, 11 features, 10% of the games held out); weights 0.0125, 0.025, 0.05, 0.1, 0.2 on 2,000 validation seeds; the best by the #171 rule on those seeds gated on the 10,000 evaluation seeds against Probe Lean",
+  "method": "300k games of Probe Lean itself (training seeds 1..300,000); fit-v (one linear model per turn, 11 features, 10% of the games held out); weights 0.00125, 0.0025, 0.005, 0.01, 0.02, 0.04 (sized on real positions) on 2,000 validation seeds; the best by the #171 rule on those seeds gated on the 10,000 evaluation seeds against Probe Lean",
   "measured": "Paired, 10,000 evaluation seeds",
   "metric": "final raw score, #171 rule",
   "setups": [
@@ -22,11 +22,12 @@
     {
       "name": "value",
       "tested": [
-        0.0125,
-        0.025,
-        0.05,
-        0.1,
-        0.2
+        0.00125,
+        0.0025,
+        0.005,
+        0.01,
+        0.02,
+        0.04
       ],
       "chosen": null
     }
