@@ -1,11 +1,11 @@
 {
- "at": "2026-11-28T13:11:14.050Z",
+ "at": "2026-11-28T16:28:09.331Z",
  "anchor": {
   "id": "greedy-v1",
   "rating": 1200
  },
  "firstSeed": 1800000000,
- "commit": "108fb50",
+ "commit": "0143646",
  "agents": [
   {
    "id": "greedy-full-combo",
@@ -42,6 +42,12 @@
    "kind": "greedy-full",
    "name": "Probe R",
    "created": "2026-11-27"
+  },
+  {
+   "id": "greedy-full-probe-perf-r15-lean",
+   "kind": "greedy-full",
+   "name": "Probe Lean",
+   "created": "2026-11-28"
   },
   {
    "id": "greedy-v1",
@@ -157,143 +163,158 @@
   }
  },
  "overall": {
-  "games": 30600,
-  "pairs": 180,
+  "games": 38250,
+  "pairs": 225,
   "ranking": [
    {
+    "id": "greedy-full-probe-perf-r15-lean",
+    "rating": 1859,
+    "lo": 1846,
+    "hi": 1873,
+    "aboveNext": 0.938,
+    "games": 7650,
+    "wins": 5113,
+    "winRate": 0.6691111111111111,
+    "pointShare": 0.5873477449611382,
+    "finish": 0.6247264927208346,
+    "outright": 0.5988888888888889,
+    "turns": 50.165333333333336,
+    "decided": 0.8901111111111111
+   },
+   {
     "id": "rl-econ-level",
-    "rating": 1849,
+    "rating": 1848,
     "lo": 1834,
-    "hi": 1865,
-    "aboveNext": 0.535,
-    "games": 6800,
-    "wins": 4607,
-    "winRate": 0.67525,
-    "pointShare": 0.590745416186372,
-    "finish": 0.6311814989410134,
-    "outright": 0.60325,
-    "turns": 50.506875,
-    "decided": 0.88575
+    "hi": 1862,
+    "aboveNext": 0.748,
+    "games": 7650,
+    "wins": 5024,
+    "winRate": 0.6552222222222223,
+    "pointShare": 0.5806480616068775,
+    "finish": 0.6156089311471432,
+    "outright": 0.582,
+    "turns": 50.87755555555555,
+    "decided": 0.883
    },
    {
     "id": "greedy-full-probe-perf-r15",
-    "rating": 1848,
-    "lo": 1837,
-    "hi": 1861,
-    "aboveNext": 0.839,
-    "games": 6800,
-    "wins": 4582,
-    "winRate": 0.674,
-    "pointShare": 0.592229257048049,
-    "finish": 0.6324526371099939,
-    "outright": 0.604125,
-    "turns": 49.83775,
-    "decided": 0.8895
+    "rating": 1843,
+    "lo": 1832,
+    "hi": 1854,
+    "aboveNext": 0.814,
+    "games": 7650,
+    "wins": 4964,
+    "winRate": 0.6485555555555556,
+    "pointShare": 0.5798433184184322,
+    "finish": 0.6137305664163896,
+    "outright": 0.5814444444444444,
+    "turns": 49.907666666666664,
+    "decided": 0.89
    },
    {
     "id": "greedy-full-probe-perf",
-    "rating": 1842,
-    "lo": 1831,
-    "hi": 1852,
-    "aboveNext": 0.931,
-    "games": 6800,
-    "wins": 4493,
-    "winRate": 0.665875,
-    "pointShare": 0.5924270947257774,
-    "finish": 0.624628443015601,
-    "outright": 0.593625,
-    "turns": 49.563875,
-    "decided": 0.89275
+    "rating": 1837,
+    "lo": 1827,
+    "hi": 1848,
+    "aboveNext": 0.899,
+    "games": 7650,
+    "wins": 4874,
+    "winRate": 0.6418888888888888,
+    "pointShare": 0.5802099561579822,
+    "finish": 0.6074735849482396,
+    "outright": 0.5718888888888889,
+    "turns": 49.733111111111114,
+    "decided": 0.8923333333333333
    },
    {
     "id": "greedy-full-combo-perf",
-    "rating": 1830,
-    "lo": 1816,
-    "hi": 1844,
-    "aboveNext": 0.619,
-    "games": 6800,
-    "wins": 4433,
-    "winRate": 0.65125,
-    "pointShare": 0.5839474103966339,
-    "finish": 0.617027063701906,
-    "outright": 0.589125,
-    "turns": 49.05,
-    "decided": 0.89975
+    "rating": 1828,
+    "lo": 1817,
+    "hi": 1841,
+    "aboveNext": 0.587,
+    "games": 7650,
+    "wins": 4831,
+    "winRate": 0.6304444444444445,
+    "pointShare": 0.5730567803543382,
+    "finish": 0.6013175912934356,
+    "outright": 0.568,
+    "turns": 49.58011111111111,
+    "decided": 0.8946666666666667
    },
    {
     "id": "greedy-full-probe",
-    "rating": 1827,
+    "rating": 1826,
     "lo": 1817,
-    "hi": 1839,
+    "hi": 1838,
     "aboveNext": 1,
-    "games": 6800,
-    "wins": 4389,
-    "winRate": 0.648,
-    "pointShare": 0.5832057310733113,
-    "finish": 0.6122672922428264,
-    "outright": 0.574625,
-    "turns": 50.1945,
-    "decided": 0.884875
+    "games": 7650,
+    "wins": 4793,
+    "winRate": 0.6282222222222222,
+    "pointShare": 0.5724763334635347,
+    "finish": 0.598375833159002,
+    "outright": 0.5575555555555556,
+    "turns": 50.282111111111114,
+    "decided": 0.8848888888888888
    },
    {
     "id": "greedy-full-combo",
-    "rating": 1741,
-    "lo": 1727,
-    "hi": 1755,
+    "rating": 1739,
+    "lo": 1725,
+    "hi": 1753,
     "aboveNext": 1,
-    "games": 6800,
-    "wins": 3653,
-    "winRate": 0.540625,
-    "pointShare": 0.5324807488931844,
-    "finish": 0.5320416201164042,
-    "outright": 0.497625,
-    "turns": 48.307375,
-    "decided": 0.910125
+    "games": 7650,
+    "wins": 3931,
+    "winRate": 0.5181111111111111,
+    "pointShare": 0.5208974820634523,
+    "finish": 0.5149288851262633,
+    "outright": 0.47533333333333333,
+    "turns": 48.580444444444446,
+    "decided": 0.9083333333333333
    },
    {
     "id": "greedy-full-economy",
-    "rating": 1701,
-    "lo": 1684,
-    "hi": 1717,
+    "rating": 1699,
+    "lo": 1683,
+    "hi": 1715,
     "aboveNext": 1,
-    "games": 6800,
-    "wins": 3378,
-    "winRate": 0.49275,
-    "pointShare": 0.5071549148144419,
-    "finish": 0.4973940731482332,
-    "outright": 0.456125,
-    "turns": 48.03775,
-    "decided": 0.918
+    "games": 7650,
+    "wins": 3630,
+    "winRate": 0.4703333333333333,
+    "pointShare": 0.4956803572717737,
+    "finish": 0.4814332412791506,
+    "outright": 0.43533333333333335,
+    "turns": 48.282555555555554,
+    "decided": 0.916
    },
    {
     "id": "greedy-v1",
     "rating": 1200,
-    "lo": 1164,
-    "hi": 1232,
+    "lo": 1161,
+    "hi": 1233,
     "aboveNext": 1,
-    "games": 6800,
-    "wins": 1061,
-    "winRate": 0.15175,
-    "pointShare": 0.3267238826094296,
-    "finish": 0.23282884957026334,
-    "outright": 0.148125,
-    "turns": 45.29225,
-    "decided": 0.927875
+    "games": 7650,
+    "wins": 1086,
+    "winRate": 0.13766666666666666,
+    "pointShare": 0.3189805089975114,
+    "finish": 0.22240036262722893,
+    "outright": 0.13444444444444445,
+    "turns": 45.34788888888889,
+    "decided": 0.9265555555555556
    },
    {
     "id": "random-v1",
-    "rating": 245,
-    "lo": 59,
-    "hi": 354,
+    "rating": 241,
+    "lo": 55,
+    "hi": 353,
     "aboveNext": null,
-    "games": 6800,
+    "games": 7650,
     "wins": 4,
-    "winRate": 0.0005,
-    "pointShare": 0.19108554425279972,
-    "finish": 0.12017852215375158,
-    "outright": 0.0005,
-    "turns": 45.387625,
-    "decided": 0.925625
+    "winRate": 0.00044444444444444447,
+    "pointShare": 0.1908594567049587,
+    "finish": 0.12000451128230197,
+    "outright": 0.00044444444444444447,
+    "turns": 45.28766666666667,
+    "decided": 0.9247777777777778
    }
   ],
   "matrix": {
@@ -332,6 +353,13 @@
      "winRate": 0.345,
      "pointShare": 0.43161714666013734,
      "finish": 0.38553102743800194
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 278,
+     "winRate": 0.338,
+     "pointShare": 0.42823134742557784,
+     "finish": 0.3780270052051358
     },
     "greedy-v1": {
      "games": 850,
@@ -391,6 +419,13 @@
      "pointShare": 0.49331695811516146,
      "finish": 0.49171211297268735
     },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 398,
+     "winRate": 0.464,
+     "pointShare": 0.4859317400159682,
+     "finish": 0.47564181202568395
+    },
     "greedy-v1": {
      "games": 850,
      "wins": 830,
@@ -448,6 +483,13 @@
      "winRate": 0.278,
      "pointShare": 0.40139539506883043,
      "finish": 0.33518568768068663
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 252,
+     "winRate": 0.291,
+     "pointShare": 0.40388389693042975,
+     "finish": 0.35374658632649464
     },
     "greedy-v1": {
      "games": 850,
@@ -507,6 +549,13 @@
      "pointShare": 0.4938824299205212,
      "finish": 0.4893353964055437
     },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 404,
+     "winRate": 0.47,
+     "pointShare": 0.486641152585326,
+     "finish": 0.4872441604884063
+    },
     "greedy-v1": {
      "games": 850,
      "wins": 825,
@@ -564,6 +613,13 @@
      "winRate": 0.476,
      "pointShare": 0.49756297808994304,
      "finish": 0.4802489561365877
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 381,
+     "winRate": 0.45,
+     "pointShare": 0.4824728476156253,
+     "finish": 0.4702347204093531
     },
     "greedy-v1": {
      "games": 850,
@@ -623,6 +679,13 @@
      "pointShare": 0.5024370219100568,
      "finish": 0.5197510438634123
     },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 382,
+     "winRate": 0.445,
+     "pointShare": 0.4807558093815019,
+     "finish": 0.46395400086755295
+    },
     "greedy-v1": {
      "games": 850,
      "wins": 824,
@@ -643,6 +706,71 @@
      "winRate": 0.482,
      "pointShare": 0.49620479450972843,
      "finish": 0.4985044986658873
+    }
+   },
+   "greedy-full-probe-perf-r15-lean": {
+    "greedy-full-combo": {
+     "games": 850,
+     "wins": 572,
+     "winRate": 0.662,
+     "pointShare": 0.5717686525744226,
+     "finish": 0.621972994794865
+    },
+    "greedy-full-combo-perf": {
+     "games": 850,
+     "wins": 452,
+     "winRate": 0.536,
+     "pointShare": 0.5140682599840317,
+     "finish": 0.5243581879743161
+    },
+    "greedy-full-economy": {
+     "games": 850,
+     "wins": 598,
+     "winRate": 0.709,
+     "pointShare": 0.59611610306957,
+     "finish": 0.646253413673507
+    },
+    "greedy-full-probe": {
+     "games": 850,
+     "wins": 446,
+     "winRate": 0.53,
+     "pointShare": 0.5133588474146742,
+     "finish": 0.5127558395115936
+    },
+    "greedy-full-probe-perf": {
+     "games": 850,
+     "wins": 469,
+     "winRate": 0.55,
+     "pointShare": 0.5175271523843746,
+     "finish": 0.5297652795906469
+    },
+    "greedy-full-probe-perf-r15": {
+     "games": 850,
+     "wins": 468,
+     "winRate": 0.555,
+     "pointShare": 0.5192441906184981,
+     "finish": 0.5360459991324472
+    },
+    "greedy-v1": {
+     "games": 850,
+     "wins": 825,
+     "winRate": 0.975,
+     "pointShare": 0.7429664798978344,
+     "finish": 0.8610275329170479
+    },
+    "random-v1": {
+     "games": 850,
+     "wins": 850,
+     "winRate": 1,
+     "pointShare": 0.8109492436777684,
+     "finish": 0.8813875756892862
+    },
+    "rl-econ-level": {
+     "games": 850,
+     "wins": 433,
+     "winRate": 0.505,
+     "pointShare": 0.500130775029063,
+     "finish": 0.5089716112038091
     }
    },
    "greedy-v1": {
@@ -687,6 +815,13 @@
      "winRate": 0.026,
      "pointShare": 0.25351976727421704,
      "finish": 0.13875047072711638
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 25,
+     "winRate": 0.025,
+     "pointShare": 0.2570335201021657,
+     "finish": 0.13897246708295102
     },
     "random-v1": {
      "games": 850,
@@ -746,6 +881,13 @@
      "pointShare": 0.18707606299651297,
      "finish": 0.11811975042531708
     },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 0,
+     "winRate": 0,
+     "pointShare": 0.18905075632223117,
+     "finish": 0.11861242431071412
+    },
     "greedy-v1": {
      "games": 850,
      "wins": 4,
@@ -804,6 +946,13 @@
      "pointShare": 0.5037952054902715,
      "finish": 0.5014955013341127
     },
+    "greedy-full-probe-perf-r15-lean": {
+     "games": 850,
+     "wins": 417,
+     "winRate": 0.495,
+     "pointShare": 0.49986922497093694,
+     "finish": 0.4910283887961909
+    },
     "greedy-v1": {
      "games": 850,
      "wins": 817,
@@ -823,142 +972,157 @@
  },
  "modes": {
   "perfection": {
-   "games": 7200,
-   "pairs": 36,
+   "games": 9000,
+   "pairs": 45,
    "ranking": [
     {
+     "id": "greedy-full-probe-perf-r15-lean",
+     "rating": 1671,
+     "lo": 1649,
+     "hi": 1694,
+     "aboveNext": 0.954,
+     "games": 1800,
+     "wins": 1241,
+     "winRate": 0.6894444444444444,
+     "pointShare": 0.5570816324184505,
+     "finish": 0.5947222222222223,
+     "outright": 0.6894444444444444,
+     "turns": 29.985555555555557,
+     "decided": 1
+    },
+    {
      "id": "rl-econ-level",
-     "rating": 1658,
-     "lo": 1641,
-     "hi": 1678,
-     "aboveNext": 0.972,
-     "games": 1600,
-     "wins": 1113,
-     "winRate": 0.695625,
-     "pointShare": 0.5587367070183145,
-     "finish": 0.5978177083333334,
-     "outright": 0.695625,
-     "turns": 29.993125,
+     "rating": 1654,
+     "lo": 1639,
+     "hi": 1671,
+     "aboveNext": 0.975,
+     "games": 1800,
+     "wins": 1204,
+     "winRate": 0.6688888888888889,
+     "pointShare": 0.5516361840477665,
+     "finish": 0.584449074074074,
+     "outright": 0.6688888888888889,
+     "turns": 29.99388888888889,
      "decided": 1
     },
     {
      "id": "greedy-full-probe-perf-r15",
-     "rating": 1639,
-     "lo": 1623,
-     "hi": 1656,
-     "aboveNext": 0.998,
-     "games": 1600,
-     "wins": 1073,
-     "winRate": 0.670625,
-     "pointShare": 0.5558516559292193,
-     "finish": 0.5853020833333333,
-     "outright": 0.670625,
-     "turns": 29.995,
-     "decided": 1
-    },
-    {
-     "id": "greedy-full-probe-perf",
-     "rating": 1608,
-     "lo": 1592,
-     "hi": 1626,
-     "aboveNext": 0.665,
-     "games": 1600,
-     "wins": 1010,
-     "winRate": 0.63125,
-     "pointShare": 0.5514212490795655,
-     "finish": 0.5656145833333334,
-     "outright": 0.63125,
-     "turns": 29.99125,
+     "rating": 1635,
+     "lo": 1621,
+     "hi": 1651,
+     "aboveNext": 0.997,
+     "games": 1800,
+     "wins": 1160,
+     "winRate": 0.6444444444444445,
+     "pointShare": 0.5481480337847651,
+     "finish": 0.572212962962963,
+     "outright": 0.6444444444444445,
+     "turns": 29.995555555555555,
      "decided": 1
     },
     {
      "id": "greedy-full-combo-perf",
-     "rating": 1603,
-     "lo": 1586,
-     "hi": 1622,
-     "aboveNext": 0.778,
-     "games": 1600,
-     "wins": 1000,
-     "winRate": 0.625,
-     "pointShare": 0.5531725587910039,
-     "finish": 0.5625312499999999,
-     "outright": 0.625,
-     "turns": 29.99,
+     "rating": 1605,
+     "lo": 1589,
+     "hi": 1623,
+     "aboveNext": 0.623,
+     "games": 1800,
+     "wins": 1090,
+     "winRate": 0.6055555555555555,
+     "pointShare": 0.5457509242354905,
+     "finish": 0.5528055555555556,
+     "outright": 0.6055555555555555,
+     "turns": 29.99111111111111,
+     "decided": 1
+    },
+    {
+     "id": "greedy-full-probe-perf",
+     "rating": 1602,
+     "lo": 1588,
+     "hi": 1618,
+     "aboveNext": 0.758,
+     "games": 1800,
+     "wins": 1083,
+     "winRate": 0.6016666666666667,
+     "pointShare": 0.5435406258900757,
+     "finish": 0.5508240740740741,
+     "outright": 0.6016666666666667,
+     "turns": 29.99222222222222,
      "decided": 1
     },
     {
      "id": "greedy-full-probe",
-     "rating": 1595,
-     "lo": 1579,
-     "hi": 1614,
-     "aboveNext": 0.998,
-     "games": 1600,
-     "wins": 983,
-     "winRate": 0.614375,
-     "pointShare": 0.5499575099152625,
-     "finish": 0.5572604166666667,
-     "outright": 0.614375,
-     "turns": 29.975,
+     "rating": 1594,
+     "lo": 1578,
+     "hi": 1613,
+     "aboveNext": 0.999,
+     "games": 1800,
+     "wins": 1065,
+     "winRate": 0.5916666666666667,
+     "pointShare": 0.5419006184273802,
+     "finish": 0.5458981481481482,
+     "outright": 0.5916666666666667,
+     "turns": 29.977777777777778,
      "decided": 1
     },
     {
      "id": "greedy-full-combo",
-     "rating": 1552,
-     "lo": 1532,
-     "hi": 1572,
-     "aboveNext": 0.999,
-     "games": 1600,
-     "wins": 893,
-     "winRate": 0.558125,
-     "pointShare": 0.5351027020788214,
-     "finish": 0.5291770833333334,
-     "outright": 0.558125,
-     "turns": 29.9825,
+     "rating": 1549,
+     "lo": 1531,
+     "hi": 1569,
+     "aboveNext": 1,
+     "games": 1800,
+     "wins": 959,
+     "winRate": 0.5327777777777778,
+     "pointShare": 0.5273940484392875,
+     "finish": 0.5165138888888889,
+     "outright": 0.5327777777777778,
+     "turns": 29.981666666666666,
      "decided": 1
     },
     {
      "id": "greedy-full-economy",
-     "rating": 1502,
-     "lo": 1477,
-     "hi": 1526,
+     "rating": 1501,
+     "lo": 1476,
+     "hi": 1523,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 792,
-     "winRate": 0.495,
-     "pointShare": 0.5159197288866602,
-     "finish": 0.4977916666666665,
-     "outright": 0.495,
-     "turns": 29.965,
+     "games": 1800,
+     "wins": 848,
+     "winRate": 0.4711111111111111,
+     "pointShare": 0.5093823239993179,
+     "finish": 0.48585185185185176,
+     "outright": 0.4711111111111111,
+     "turns": 29.964444444444446,
      "decided": 1
     },
     {
      "id": "greedy-v1",
      "rating": 1200,
-     "lo": 1155,
-     "hi": 1240,
+     "lo": 1152,
+     "hi": 1241,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 332,
-     "winRate": 0.2075,
-     "pointShare": 0.41479569024147567,
-     "finish": 0.35363541666666665,
-     "outright": 0.2075,
-     "turns": 29.97875,
+     "games": 1800,
+     "wins": 346,
+     "winRate": 0.1922222222222222,
+     "pointShare": 0.41115204757126667,
+     "finish": 0.34599537037037037,
+     "outright": 0.1922222222222222,
+     "turns": 29.979444444444443,
      "decided": 1
     },
     {
      "id": "random-v1",
-     "rating": 463,
-     "lo": 286,
-     "hi": 570,
+     "rating": 455,
+     "lo": 278,
+     "hi": 564,
      "aboveNext": null,
-     "games": 1600,
+     "games": 1800,
      "wins": 4,
-     "winRate": 0.0025,
-     "pointShare": 0.2650421980596795,
-     "finish": 0.2508697916666667,
-     "outright": 0.0025,
-     "turns": 29.954375,
+     "winRate": 0.0022222222222222222,
+     "pointShare": 0.26401356118620095,
+     "finish": 0.25072685185185184,
+     "outright": 0.0022222222222222222,
+     "turns": 29.95388888888889,
      "decided": 1
     }
    ],
@@ -998,6 +1162,13 @@
       "winRate": 0.35,
       "pointShare": 0.47423082647745146,
       "finish": 0.425
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 66,
+      "winRate": 0.33,
+      "pointShare": 0.4657248193230157,
+      "finish": 0.4152083333333333
      },
      "greedy-v1": {
       "games": 200,
@@ -1057,6 +1228,13 @@
       "pointShare": 0.49727434323011754,
       "finish": 0.4975
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 90,
+      "winRate": 0.45,
+      "pointShare": 0.486377847791385,
+      "finish": 0.475
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 183,
@@ -1114,6 +1292,13 @@
       "winRate": 0.34,
       "pointShare": 0.4617706363727249,
       "finish": 0.4202083333333333
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 56,
+      "winRate": 0.28,
+      "pointShare": 0.45708308490058075,
+      "finish": 0.3903333333333333
      },
      "greedy-v1": {
       "games": 200,
@@ -1173,6 +1358,13 @@
       "pointShare": 0.49459103418658246,
       "finish": 0.4775
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 82,
+      "winRate": 0.41,
+      "pointShare": 0.47744548652432456,
+      "finish": 0.455
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 183,
@@ -1230,6 +1422,13 @@
       "winRate": 0.44,
       "pointShare": 0.49707856811402157,
       "finish": 0.47
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 73,
+      "winRate": 0.365,
+      "pointShare": 0.48049564037415426,
+      "finish": 0.4325
      },
      "greedy-v1": {
       "games": 200,
@@ -1289,6 +1488,13 @@
       "pointShare": 0.5029214318859783,
       "finish": 0.53
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 87,
+      "winRate": 0.435,
+      "pointShare": 0.486519056629134,
+      "finish": 0.4675
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 188,
@@ -1309,6 +1515,71 @@
       "winRate": 0.505,
       "pointShare": 0.49017413428097695,
       "finish": 0.5025
+     }
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "greedy-full-combo": {
+      "games": 200,
+      "wins": 134,
+      "winRate": 0.67,
+      "pointShare": 0.5342751806769845,
+      "finish": 0.5847916666666667
+     },
+     "greedy-full-combo-perf": {
+      "games": 200,
+      "wins": 110,
+      "winRate": 0.55,
+      "pointShare": 0.513622152208615,
+      "finish": 0.525
+     },
+     "greedy-full-economy": {
+      "games": 200,
+      "wins": 144,
+      "winRate": 0.72,
+      "pointShare": 0.5429169150994191,
+      "finish": 0.6096666666666667
+     },
+     "greedy-full-probe": {
+      "games": 200,
+      "wins": 118,
+      "winRate": 0.59,
+      "pointShare": 0.5225545134756754,
+      "finish": 0.545
+     },
+     "greedy-full-probe-perf": {
+      "games": 200,
+      "wins": 127,
+      "winRate": 0.635,
+      "pointShare": 0.5195043596258457,
+      "finish": 0.5675
+     },
+     "greedy-full-probe-perf-r15": {
+      "games": 200,
+      "wins": 113,
+      "winRate": 0.565,
+      "pointShare": 0.5134809433708662,
+      "finish": 0.5325
+     },
+     "greedy-v1": {
+      "games": 200,
+      "wins": 186,
+      "winRate": 0.93,
+      "pointShare": 0.6179970937904039,
+      "finish": 0.715125
+     },
+     "random-v1": {
+      "games": 200,
+      "wins": 200,
+      "winRate": 1,
+      "pointShare": 0.7442155338016258,
+      "finish": 0.7504166666666666
+     },
+     "rl-econ-level": {
+      "games": 200,
+      "wins": 109,
+      "winRate": 0.545,
+      "pointShare": 0.5051679997166222,
+      "finish": 0.5225
      }
     },
     "greedy-v1": {
@@ -1353,6 +1624,13 @@
       "winRate": 0.06,
       "pointShare": 0.36764753372258313,
       "finish": 0.2799583333333333
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 14,
+      "winRate": 0.07,
+      "pointShare": 0.3820029062095959,
+      "finish": 0.284875
      },
      "random-v1": {
       "games": 200,
@@ -1412,6 +1690,13 @@
       "pointShare": 0.2507679447437358,
       "finish": 0.24991666666666668
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 0,
+      "winRate": 0,
+      "pointShare": 0.2557844661983743,
+      "finish": 0.24958333333333332
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 4,
@@ -1470,6 +1755,13 @@
       "pointShare": 0.509825865719023,
       "finish": 0.4975
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 91,
+      "winRate": 0.455,
+      "pointShare": 0.49483200028337776,
+      "finish": 0.4775
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 184,
@@ -1488,142 +1780,157 @@
    }
   },
   "glory": {
-   "games": 7200,
-   "pairs": 36,
+   "games": 9000,
+   "pairs": 45,
    "ranking": [
     {
      "id": "rl-econ-level",
-     "rating": 1793,
-     "lo": 1769,
-     "hi": 1818,
-     "aboveNext": 0.577,
-     "games": 1600,
-     "wins": 1075,
-     "winRate": 0.671875,
-     "pointShare": 0.5637629795002731,
-     "finish": 0.6571833333333393,
-     "outright": 0.671875,
-     "turns": 25.48375,
+     "rating": 1788,
+     "lo": 1765,
+     "hi": 1811,
+     "aboveNext": 0.618,
+     "games": 1800,
+     "wins": 1175,
+     "winRate": 0.6527777777777778,
+     "pointShare": 0.5567955235569796,
+     "finish": 0.6397481481481526,
+     "outright": 0.6527777777777778,
+     "turns": 25.49,
+     "decided": 1
+    },
+    {
+     "id": "greedy-full-probe-perf-r15-lean",
+     "rating": 1785,
+     "lo": 1765,
+     "hi": 1806,
+     "aboveNext": 0.572,
+     "games": 1800,
+     "wins": 1167,
+     "winRate": 0.6483333333333333,
+     "pointShare": 0.5584893599478447,
+     "finish": 0.6358018518518544,
+     "outright": 0.6483333333333333,
+     "turns": 25.392222222222223,
      "decided": 1
     },
     {
      "id": "greedy-full-probe-perf-r15",
-     "rating": 1790,
-     "lo": 1770,
-     "hi": 1812,
-     "aboveNext": 0.791,
-     "games": 1600,
-     "wins": 1070,
-     "winRate": 0.66875,
-     "pointShare": 0.5630820434015071,
-     "finish": 0.6546604166666701,
-     "outright": 0.66875,
-     "turns": 25.3075,
-     "decided": 1
-    },
-    {
-     "id": "greedy-full-combo-perf",
-     "rating": 1781,
-     "lo": 1764,
-     "hi": 1797,
-     "aboveNext": 0.557,
-     "games": 1600,
-     "wins": 1051,
-     "winRate": 0.656875,
-     "pointShare": 0.5605988684959555,
-     "finish": 0.6437885416666685,
-     "outright": 0.656875,
-     "turns": 25.315625,
+     "rating": 1782,
+     "lo": 1763,
+     "hi": 1801,
+     "aboveNext": 0.713,
+     "games": 1800,
+     "wins": 1161,
+     "winRate": 0.645,
+     "pointShare": 0.5557022562191172,
+     "finish": 0.6329851851851885,
+     "outright": 0.645,
+     "turns": 25.313333333333333,
      "decided": 1
     },
     {
      "id": "greedy-full-probe-perf",
-     "rating": 1779,
-     "lo": 1762,
-     "hi": 1798,
-     "aboveNext": 0.758,
-     "games": 1600,
-     "wins": 1048,
-     "winRate": 0.655,
-     "pointShare": 0.5651186931469941,
-     "finish": 0.6420697916666708,
-     "outright": 0.655,
-     "turns": 25.323125,
+     "rating": 1777,
+     "lo": 1760,
+     "hi": 1795,
+     "aboveNext": 0.623,
+     "games": 1800,
+     "wins": 1150,
+     "winRate": 0.6388888888888888,
+     "pointShare": 0.5577843451651802,
+     "finish": 0.6273314814814849,
+     "outright": 0.6388888888888888,
+     "turns": 25.32,
+     "decided": 1
+    },
+    {
+     "id": "greedy-full-combo-perf",
+     "rating": 1774,
+     "lo": 1758,
+     "hi": 1791,
+     "aboveNext": 0.716,
+     "games": 1800,
+     "wins": 1142,
+     "winRate": 0.6344444444444445,
+     "pointShare": 0.5533443256233873,
+     "finish": 0.6232074074074093,
+     "outright": 0.6344444444444445,
+     "turns": 25.281111111111112,
      "decided": 1
     },
     {
      "id": "greedy-full-probe",
-     "rating": 1770,
-     "lo": 1750,
-     "hi": 1791,
+     "rating": 1768,
+     "lo": 1748,
+     "hi": 1788,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 1029,
-     "winRate": 0.643125,
-     "pointShare": 0.5594283994155937,
-     "finish": 0.6311510416666704,
-     "outright": 0.643125,
-     "turns": 25.341875,
+     "games": 1800,
+     "wins": 1128,
+     "winRate": 0.6266666666666667,
+     "pointShare": 0.5516645346199309,
+     "finish": 0.6160657407407435,
+     "outright": 0.6266666666666667,
+     "turns": 25.341666666666665,
      "decided": 1
     },
     {
      "id": "greedy-full-combo",
-     "rating": 1678,
-     "lo": 1656,
-     "hi": 1700,
-     "aboveNext": 0.751,
-     "games": 1600,
-     "wins": 845,
-     "winRate": 0.528125,
-     "pointShare": 0.5280291423352586,
-     "finish": 0.5254843749999961,
-     "outright": 0.528125,
-     "turns": 25.689375,
+     "rating": 1673,
+     "lo": 1652,
+     "hi": 1694,
+     "aboveNext": 0.668,
+     "games": 1800,
+     "wins": 913,
+     "winRate": 0.5072222222222222,
+     "pointShare": 0.5203363377791274,
+     "finish": 0.5063592592592545,
+     "outright": 0.5072222222222222,
+     "turns": 25.70111111111111,
      "decided": 1
     },
     {
      "id": "greedy-full-economy",
-     "rating": 1668,
+     "rating": 1667,
      "lo": 1648,
-     "hi": 1688,
+     "hi": 1687,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 825,
-     "winRate": 0.515625,
-     "pointShare": 0.5181897525786211,
-     "finish": 0.5137583333333356,
-     "outright": 0.515625,
-     "turns": 25.81625,
+     "games": 1800,
+     "wins": 899,
+     "winRate": 0.49944444444444447,
+     "pointShare": 0.5109543156935182,
+     "finish": 0.49894722222222326,
+     "outright": 0.49944444444444447,
+     "turns": 25.79388888888889,
      "decided": 1
     },
     {
      "id": "greedy-v1",
      "rating": 1200,
-     "lo": 1135,
+     "lo": 1129,
      "hi": 1252,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 257,
-     "winRate": 0.160625,
-     "pointShare": 0.3943465952968443,
-     "finish": 0.18819895833333855,
-     "outright": 0.160625,
-     "turns": 25.890625,
+     "games": 1800,
+     "wins": 265,
+     "winRate": 0.14722222222222223,
+     "pointShare": 0.38808782650669893,
+     "finish": 0.1759527777777844,
+     "outright": 0.14722222222222223,
+     "turns": 25.782777777777778,
      "decided": 1
     },
     {
      "id": "random-v1",
-     "rating": 233,
-     "lo": 183,
-     "hi": 270,
+     "rating": 228,
+     "lo": 175,
+     "hi": 263,
      "aboveNext": null,
-     "games": 1600,
+     "games": 1800,
      "wins": 0,
      "winRate": 0,
-     "pointShare": 0.24744352582895285,
-     "finish": 0.043705208333333474,
+     "pointShare": 0.24684117488821705,
+     "finish": 0.0436009259259262,
      "outright": 0,
-     "turns": 26.223125,
+     "turns": 26.160555555555554,
      "decided": 1
     }
    ],
@@ -1663,6 +1970,13 @@
       "winRate": 0.335,
       "pointShare": 0.4540589877427215,
       "finish": 0.34853333333333336
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 68,
+      "winRate": 0.34,
+      "pointShare": 0.45879390133007364,
+      "finish": 0.3533583333333332
      },
      "greedy-v1": {
       "games": 200,
@@ -1722,6 +2036,13 @@
       "pointShare": 0.5036625542436617,
       "finish": 0.4999333333333336
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 91,
+      "winRate": 0.455,
+      "pointShare": 0.4953079826428384,
+      "finish": 0.45855833333333335
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 197,
@@ -1779,6 +2100,13 @@
       "winRate": 0.305,
       "pointShare": 0.4452457888500889,
       "finish": 0.3207666666666667
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 74,
+      "winRate": 0.37,
+      "pointShare": 0.4530708206126907,
+      "finish": 0.3804583333333331
      },
      "greedy-v1": {
       "games": 200,
@@ -1838,6 +2166,13 @@
       "pointShare": 0.49914740672885816,
       "finish": 0.47241666666666665
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 99,
+      "winRate": 0.495,
+      "pointShare": 0.4895536162546288,
+      "finish": 0.49538333333333356
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 194,
@@ -1895,6 +2230,13 @@
       "winRate": 0.475,
       "pointShare": 0.5061845389325409,
       "finish": 0.47742500000000015
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 102,
+      "winRate": 0.51,
+      "pointShare": 0.499109561310669,
+      "finish": 0.5094249999999999
      },
      "greedy-v1": {
       "games": 200,
@@ -1954,6 +2296,13 @@
       "pointShare": 0.493815461067459,
       "finish": 0.5225749999999999
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 91,
+      "winRate": 0.455,
+      "pointShare": 0.4966639587599925,
+      "finish": 0.4595833333333333
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 191,
@@ -1974,6 +2323,71 @@
       "winRate": 0.48,
       "pointShare": 0.49743507695571587,
       "finish": 0.4818916666666664
+     }
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "greedy-full-combo": {
+      "games": 200,
+      "wins": 132,
+      "winRate": 0.66,
+      "pointShare": 0.5412060986699263,
+      "finish": 0.6466416666666658
+     },
+     "greedy-full-combo-perf": {
+      "games": 200,
+      "wins": 109,
+      "winRate": 0.545,
+      "pointShare": 0.5046920173571616,
+      "finish": 0.5414416666666666
+     },
+     "greedy-full-economy": {
+      "games": 200,
+      "wins": 126,
+      "winRate": 0.63,
+      "pointShare": 0.546929179387309,
+      "finish": 0.6195416666666668
+     },
+     "greedy-full-probe": {
+      "games": 200,
+      "wins": 101,
+      "winRate": 0.505,
+      "pointShare": 0.5104463837453713,
+      "finish": 0.5046166666666665
+     },
+     "greedy-full-probe-perf": {
+      "games": 200,
+      "wins": 98,
+      "winRate": 0.49,
+      "pointShare": 0.5008904386893309,
+      "finish": 0.4905750000000001
+     },
+     "greedy-full-probe-perf-r15": {
+      "games": 200,
+      "wins": 109,
+      "winRate": 0.545,
+      "pointShare": 0.5033360412400075,
+      "finish": 0.5404166666666667
+     },
+     "greedy-v1": {
+      "games": 200,
+      "wins": 192,
+      "winRate": 0.96,
+      "pointShare": 0.6619823238144633,
+      "finish": 0.9220166666666683
+     },
+     "random-v1": {
+      "games": 200,
+      "wins": 200,
+      "winRate": 1,
+      "pointShare": 0.7579776326376692,
+      "finish": 0.9572333333333346
+     },
+     "rl-econ-level": {
+      "games": 200,
+      "wins": 100,
+      "winRate": 0.5,
+      "pointShare": 0.4989441239893697,
+      "finish": 0.49973333333333303
      }
     },
     "greedy-v1": {
@@ -2018,6 +2432,13 @@
       "winRate": 0.045,
       "pointShare": 0.3408696716451278,
       "finish": 0.08292499999999993
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 8,
+      "winRate": 0.04,
+      "pointShare": 0.33801767618553635,
+      "finish": 0.07798333333333336
      },
      "random-v1": {
       "games": 200,
@@ -2077,6 +2498,13 @@
       "pointShare": 0.24360978160066196,
       "finish": 0.04260833333333332
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 0,
+      "winRate": 0,
+      "pointShare": 0.24202236736233032,
+      "finish": 0.042766666666666654
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 0,
@@ -2135,6 +2563,13 @@
       "pointShare": 0.5025649230442841,
       "finish": 0.5181083333333336
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 100,
+      "winRate": 0.5,
+      "pointShare": 0.5010558760106304,
+      "finish": 0.500266666666667
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 188,
@@ -2153,143 +2588,158 @@
    }
   },
   "might": {
-   "games": 7200,
-   "pairs": 36,
+   "games": 9000,
+   "pairs": 45,
    "ranking": [
     {
-     "id": "greedy-full-probe-perf-r15",
-     "rating": 2074,
-     "lo": 2055,
-     "hi": 2098,
-     "aboveNext": 0.62,
-     "games": 1600,
-     "wins": 1089,
-     "winRate": 0.680625,
-     "pointShare": 0.6048076192742511,
-     "finish": 0.6526965875506282,
-     "outright": 0.62375,
-     "turns": 50.2175,
-     "decided": 0.90875
+     "id": "greedy-full-probe-perf-r15-lean",
+     "rating": 2084,
+     "lo": 2063,
+     "hi": 2107,
+     "aboveNext": 0.792,
+     "games": 1800,
+     "wins": 1202,
+     "winRate": 0.6677777777777778,
+     "pointShare": 0.5999633519085182,
+     "finish": 0.6396584718303975,
+     "outright": 0.6061111111111112,
+     "turns": 51.12444444444444,
+     "decided": 0.9033333333333333
     },
     {
      "id": "rl-econ-level",
-     "rating": 2071,
-     "lo": 2048,
-     "hi": 2096,
-     "aboveNext": 0.53,
-     "games": 1600,
-     "wins": 1082,
-     "winRate": 0.67625,
-     "pointShare": 0.6051058304910559,
-     "finish": 0.6476658770189562,
-     "outright": 0.613125,
-     "turns": 51.28875,
-     "decided": 0.900625
+     "rating": 2074,
+     "lo": 2055,
+     "hi": 2097,
+     "aboveNext": 0.497,
+     "games": 1800,
+     "wins": 1181,
+     "winRate": 0.6561111111111111,
+     "pointShare": 0.5932665282052576,
+     "finish": 0.6305381026040474,
+     "outright": 0.5938888888888889,
+     "turns": 51.48833333333334,
+     "decided": 0.9
+    },
+    {
+     "id": "greedy-full-probe-perf-r15",
+     "rating": 2073,
+     "lo": 2056,
+     "hi": 2095,
+     "aboveNext": 0.719,
+     "games": 1800,
+     "wins": 1179,
+     "winRate": 0.655,
+     "pointShare": 0.5903774735397727,
+     "finish": 0.631481302374725,
+     "outright": 0.5977777777777777,
+     "turns": 50.867222222222225,
+     "decided": 0.9038888888888889
     },
     {
      "id": "greedy-full-probe-perf",
-     "rating": 2068,
-     "lo": 2051,
+     "rating": 2069,
+     "lo": 2052,
      "hi": 2091,
-     "aboveNext": 0.817,
-     "games": 1600,
-     "wins": 1078,
-     "winRate": 0.67375,
-     "pointShare": 0.6038314057859849,
-     "finish": 0.6494264399510159,
-     "outright": 0.625,
-     "turns": 49.79375,
-     "decided": 0.913125
-    },
-    {
-     "id": "greedy-full-combo-perf",
-     "rating": 2058,
-     "lo": 2040,
-     "hi": 2080,
-     "aboveNext": 0.597,
-     "games": 1600,
-     "wins": 1058,
-     "winRate": 0.66125,
-     "pointShare": 0.5968892300071128,
-     "finish": 0.6385458632429478,
-     "outright": 0.610625,
-     "turns": 50.05875,
+     "aboveNext": 0.66,
+     "games": 1800,
+     "wins": 1169,
+     "winRate": 0.6494444444444445,
+     "pointShare": 0.5900942255959705,
+     "finish": 0.6292942713922338,
+     "outright": 0.6011111111111112,
+     "turns": 50.41833333333334,
      "decided": 0.91
     },
     {
+     "id": "greedy-full-combo-perf",
+     "rating": 2065,
+     "lo": 2047,
+     "hi": 2086,
+     "aboveNext": 0.611,
+     "games": 1800,
+     "wins": 1159,
+     "winRate": 0.6438888888888888,
+     "pointShare": 0.5865173085480704,
+     "finish": 0.6232311632309149,
+     "outright": 0.5922222222222222,
+     "turns": 50.486111111111114,
+     "decided": 0.9066666666666666
+    },
+    {
      "id": "greedy-full-probe",
-     "rating": 2056,
-     "lo": 2037,
-     "hi": 2080,
+     "rating": 2061,
+     "lo": 2043,
+     "hi": 2083,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 1053,
-     "winRate": 0.658125,
-     "pointShare": 0.5943107630083364,
-     "finish": 0.633680517526562,
-     "outright": 0.605,
-     "turns": 49.738125,
-     "decided": 0.91125
+     "games": 1800,
+     "wins": 1152,
+     "winRate": 0.64,
+     "pointShare": 0.5823509722017716,
+     "finish": 0.6183472624442201,
+     "outright": 0.5872222222222222,
+     "turns": 49.93888888888889,
+     "decided": 0.91
     },
     {
      "id": "greedy-full-combo",
-     "rating": 1949,
-     "lo": 1927,
+     "rating": 1951,
+     "lo": 1928,
      "hi": 1979,
-     "aboveNext": 0.989,
-     "games": 1600,
-     "wins": 845,
-     "winRate": 0.528125,
-     "pointShare": 0.5260343106910572,
-     "finish": 0.5289023111361867,
-     "outright": 0.499375,
-     "turns": 48.475625,
-     "decided": 0.933125
+     "aboveNext": 0.992,
+     "games": 1800,
+     "wins": 907,
+     "winRate": 0.5038888888888889,
+     "pointShare": 0.5121178191808837,
+     "finish": 0.5087644782100619,
+     "outright": 0.47555555555555556,
+     "turns": 48.82055555555556,
+     "decided": 0.9311111111111111
     },
     {
      "id": "greedy-full-economy",
-     "rating": 1915,
-     "lo": 1891,
-     "hi": 1944,
+     "rating": 1918,
+     "lo": 1895,
+     "hi": 1945,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 784,
-     "winRate": 0.49,
-     "pointShare": 0.5041736691792122,
-     "finish": 0.4941374608384973,
-     "outright": 0.46375,
-     "turns": 48.281875,
-     "decided": 0.9375
+     "games": 1800,
+     "wins": 839,
+     "winRate": 0.4661111111111111,
+     "pointShare": 0.4897924278209558,
+     "finish": 0.4749745969222171,
+     "outright": 0.44055555555555553,
+     "turns": 48.795,
+     "decided": 0.9338888888888889
     },
     {
      "id": "greedy-v1",
      "rating": 1200,
-     "lo": 1078,
-     "hi": 1277,
+     "lo": 1087,
+     "hi": 1279,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 211,
-     "winRate": 0.131875,
-     "pointShare": 0.29991700192520315,
-     "finish": 0.18379642313967534,
-     "outright": 0.128125,
-     "turns": 42.4725,
-     "decided": 0.96
+     "games": 1800,
+     "wins": 212,
+     "winRate": 0.11777777777777777,
+     "pointShare": 0.29075722682320077,
+     "finish": 0.17265153633873528,
+     "outright": 0.11444444444444445,
+     "turns": 42.724444444444444,
+     "decided": 0.9566666666666667
     },
     {
      "id": "random-v1",
      "rating": 269,
-     "lo": 153,
+     "lo": 161,
      "hi": 340,
      "aboveNext": null,
-     "games": 1600,
+     "games": 1800,
      "wins": 0,
      "winRate": 0,
-     "pointShare": 0.16493016963778603,
-     "finish": 0.07114851959554191,
+     "pointShare": 0.16476266617559984,
+     "finish": 0.0710588146524602,
      "outright": 0,
-     "turns": 41.458125,
-     "decided": 0.963125
+     "turns": 41.394444444444446,
+     "decided": 0.9622222222222222
     }
    ],
    "matrix": {
@@ -2328,6 +2778,13 @@
       "winRate": 0.33,
       "pointShare": 0.41191976275600056,
       "finish": 0.3662226997336447
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 62,
+      "winRate": 0.31,
+      "pointShare": 0.4007858870994944,
+      "finish": 0.3476618148010595
      },
      "greedy-v1": {
       "games": 200,
@@ -2387,6 +2844,13 @@
       "pointShare": 0.5019469841267168,
       "finish": 0.5000391625325061
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 101,
+      "winRate": 0.505,
+      "pointShare": 0.5035419368757339,
+      "finish": 0.500713563134648
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 200,
@@ -2444,6 +2908,13 @@
       "winRate": 0.27,
       "pointShare": 0.379221090597286,
       "finish": 0.30582030503102264
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 55,
+      "winRate": 0.275,
+      "pointShare": 0.3747424969549006,
+      "finish": 0.3216716855919766
      },
      "greedy-v1": {
       "games": 200,
@@ -2503,6 +2974,13 @@
       "pointShare": 0.48937917272969345,
       "finish": 0.4908324228875105
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 99,
+      "winRate": 0.495,
+      "pointShare": 0.48667264574925073,
+      "finish": 0.4956812217854856
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 199,
@@ -2560,6 +3038,13 @@
       "winRate": 0.465,
       "pointShare": 0.4946581034604129,
       "finish": 0.4694049155915383
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 91,
+      "winRate": 0.455,
+      "pointShare": 0.4801967840758561,
+      "finish": 0.46823692292197466
      },
      "greedy-v1": {
       "games": 200,
@@ -2619,6 +3104,13 @@
       "pointShare": 0.5053418965395874,
       "finish": 0.5305950844084615
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 90,
+      "winRate": 0.45,
+      "pointShare": 0.4749363076639441,
+      "finish": 0.46175902096750504
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 197,
@@ -2639,6 +3131,71 @@
       "winRate": 0.495,
       "pointShare": 0.4988594487251878,
       "finish": 0.5083213651304939
+     }
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "greedy-full-combo": {
+      "games": 200,
+      "wins": 138,
+      "winRate": 0.69,
+      "pointShare": 0.5992141129005052,
+      "finish": 0.652338185198941
+     },
+     "greedy-full-combo-perf": {
+      "games": 200,
+      "wins": 99,
+      "winRate": 0.495,
+      "pointShare": 0.49645806312426627,
+      "finish": 0.4992864368653521
+     },
+     "greedy-full-economy": {
+      "games": 200,
+      "wins": 145,
+      "winRate": 0.725,
+      "pointShare": 0.6252575030450994,
+      "finish": 0.6783283144080235
+     },
+     "greedy-full-probe": {
+      "games": 200,
+      "wins": 101,
+      "winRate": 0.505,
+      "pointShare": 0.5133273542507494,
+      "finish": 0.5043187782145143
+     },
+     "greedy-full-probe-perf": {
+      "games": 200,
+      "wins": 109,
+      "winRate": 0.545,
+      "pointShare": 0.5198032159241439,
+      "finish": 0.5317630770780253
+     },
+     "greedy-full-probe-perf-r15": {
+      "games": 200,
+      "wins": 110,
+      "winRate": 0.55,
+      "pointShare": 0.525063692336056,
+      "finish": 0.5382409790324949
+     },
+     "greedy-v1": {
+      "games": 200,
+      "wins": 199,
+      "winRate": 0.995,
+      "pointShare": 0.7825209739928196,
+      "finish": 0.9165075580687876
+     },
+     "random-v1": {
+      "games": 200,
+      "wins": 200,
+      "winRate": 1,
+      "pointShare": 0.8365773615218903,
+      "finish": 0.929658824892193
+     },
+     "rl-econ-level": {
+      "games": 200,
+      "wins": 101,
+      "winRate": 0.505,
+      "pointShare": 0.5014478900811354,
+      "finish": 0.5064840927152209
      }
     },
     "greedy-v1": {
@@ -2683,6 +3240,13 @@
       "winRate": 0.015,
       "pointShare": 0.21888891316342055,
       "finish": 0.08487571330757201
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 1,
+      "winRate": 0.005,
+      "pointShare": 0.21747902600718041,
+      "finish": 0.08349244193121162
      },
      "random-v1": {
       "games": 200,
@@ -2742,6 +3306,13 @@
       "pointShare": 0.1643844676976519,
       "finish": 0.0695534456416831
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 0,
+      "winRate": 0,
+      "pointShare": 0.1634226384781094,
+      "finish": 0.07034117510780624
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 0,
@@ -2800,6 +3371,13 @@
       "pointShare": 0.5011405512748123,
       "finish": 0.49167863486950614
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 99,
+      "winRate": 0.495,
+      "pointShare": 0.49855210991886467,
+      "finish": 0.4935159072847792
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 198,
@@ -2818,143 +3396,158 @@
    }
   },
   "domination": {
-   "games": 7200,
-   "pairs": 36,
+   "games": 9000,
+   "pairs": 45,
    "ranking": [
     {
-     "id": "greedy-full-probe-perf-r15",
+     "id": "greedy-full-probe-perf-r15-lean",
      "rating": 2083,
-     "lo": 2063,
-     "hi": 2110,
-     "aboveNext": 0.537,
-     "games": 1600,
-     "wins": 1080,
-     "winRate": 0.675,
-     "pointShare": 0.614590648816755,
-     "finish": 0.6472061465793995,
-     "outright": 0.6125,
-     "turns": 55.05625,
-     "decided": 0.89375
-    },
-    {
-     "id": "greedy-full-probe-perf",
-     "rating": 2083,
-     "lo": 2065,
-     "hi": 2105,
-     "aboveNext": 0.619,
-     "games": 1600,
-     "wins": 1079,
-     "winRate": 0.674375,
-     "pointShare": 0.6134951419237296,
-     "finish": 0.6426720698664964,
-     "outright": 0.601875,
-     "turns": 55.43375,
-     "decided": 0.885625
+     "lo": 2060,
+     "hi": 2109,
+     "aboveNext": 0.854,
+     "games": 1800,
+     "wins": 1200,
+     "winRate": 0.6666666666666666,
+     "pointShare": 0.6076110941081625,
+     "finish": 0.6390786332231643,
+     "outright": 0.5927777777777777,
+     "turns": 56.87777777777778,
+     "decided": 0.8761111111111111
     },
     {
      "id": "rl-econ-level",
-     "rating": 2079,
-     "lo": 2055,
-     "hi": 2106,
-     "aboveNext": 0.604,
-     "games": 1600,
-     "wins": 1072,
-     "winRate": 0.67,
-     "pointShare": 0.6114982229855583,
-     "finish": 0.641061417078423,
-     "outright": 0.595625,
-     "turns": 56.36875,
-     "decided": 0.878125
+     "rating": 2070,
+     "lo": 2048,
+     "hi": 2096,
+     "aboveNext": 0.496,
+     "games": 1800,
+     "wins": 1173,
+     "winRate": 0.6516666666666666,
+     "pointShare": 0.5986812541740796,
+     "finish": 0.6238339408417807,
+     "outright": 0.5744444444444444,
+     "turns": 56.882222222222225,
+     "decided": 0.875
     },
     {
-     "id": "greedy-full-combo-perf",
-     "rating": 2076,
-     "lo": 2057,
-     "hi": 2099,
-     "aboveNext": 0.619,
-     "games": 1600,
-     "wins": 1065,
-     "winRate": 0.665625,
-     "pointShare": 0.6083104259101567,
-     "finish": 0.6402440442543478,
-     "outright": 0.608125,
-     "turns": 54.255625,
-     "decided": 0.90125
+     "id": "greedy-full-probe-perf-r15",
+     "rating": 2070,
+     "lo": 2052,
+     "hi": 2093,
+     "aboveNext": 0.561,
+     "games": 1800,
+     "wins": 1173,
+     "winRate": 0.6516666666666666,
+     "pointShare": 0.6002441673915774,
+     "finish": 0.6278268851318376,
+     "outright": 0.5888888888888889,
+     "turns": 55.53111111111111,
+     "decided": 0.8905555555555555
+    },
+    {
+     "id": "greedy-full-probe-perf",
+     "rating": 2070,
+     "lo": 2054,
+     "hi": 2090,
+     "aboveNext": 0.642,
+     "games": 1800,
+     "wins": 1171,
+     "winRate": 0.6505555555555556,
+     "pointShare": 0.5979581839272329,
+     "finish": 0.6225608113218217,
+     "outright": 0.5777777777777777,
+     "turns": 56.06611111111111,
+     "decided": 0.8827777777777778
     },
     {
      "id": "greedy-full-probe",
-     "rating": 2072,
-     "lo": 2055,
-     "hi": 2097,
+     "rating": 2065,
+     "lo": 2047,
+     "hi": 2087,
+     "aboveNext": 0.548,
+     "games": 1800,
+     "wins": 1161,
+     "winRate": 0.645,
+     "pointShare": 0.5913581245443027,
+     "finish": 0.6181880773313406,
+     "outright": 0.58,
+     "turns": 54.20111111111111,
+     "decided": 0.8966666666666666
+    },
+    {
+     "id": "greedy-full-combo-perf",
+     "rating": 2064,
+     "lo": 2045,
+     "hi": 2086,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 1059,
-     "winRate": 0.661875,
-     "pointShare": 0.6025498729020405,
-     "finish": 0.6325771176081996,
-     "outright": 0.595625,
-     "turns": 54.135,
-     "decided": 0.895625
+     "games": 1800,
+     "wins": 1159,
+     "winRate": 0.6438888888888888,
+     "pointShare": 0.5946502008264508,
+     "finish": 0.6218134209113025,
+     "outright": 0.5833333333333334,
+     "turns": 55.08222222222222,
+     "decided": 0.8933333333333333
     },
     {
      "id": "greedy-full-combo",
-     "rating": 1963,
-     "lo": 1941,
-     "hi": 1987,
-     "aboveNext": 0.986,
-     "games": 1600,
-     "wins": 846,
-     "winRate": 0.52875,
-     "pointShare": 0.5258470591129537,
-     "finish": 0.5265933820444912,
-     "outright": 0.485,
-     "turns": 53.624375,
-     "decided": 0.9125
+     "rating": 1951,
+     "lo": 1929,
+     "hi": 1974,
+     "aboveNext": 0.989,
+     "games": 1800,
+     "wins": 908,
+     "winRate": 0.5044444444444445,
+     "pointShare": 0.5099191399555062,
+     "finish": 0.506622855587026,
+     "outright": 0.46111111111111114,
+     "turns": 54.15888888888889,
+     "decided": 0.9083333333333333
     },
     {
      "id": "greedy-full-economy",
-     "rating": 1932,
-     "lo": 1910,
-     "hi": 1957,
+     "rating": 1920,
+     "lo": 1900,
+     "hi": 1945,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 789,
-     "winRate": 0.493125,
-     "pointShare": 0.50182961127166,
-     "finish": 0.49528590370821085,
-     "outright": 0.45125,
-     "turns": 54.000625,
-     "decided": 0.9125
+     "games": 1800,
+     "wins": 843,
+     "winRate": 0.4683333333333333,
+     "pointShare": 0.4870136456368994,
+     "finish": 0.47559706249844613,
+     "outright": 0.42777777777777776,
+     "turns": 54.230555555555554,
+     "decided": 0.9105555555555556
     },
     {
      "id": "greedy-v1",
      "rating": 1200,
-     "lo": 1090,
-     "hi": 1274,
+     "lo": 1087,
+     "hi": 1280,
      "aboveNext": 1,
-     "games": 1600,
-     "wins": 210,
-     "winRate": 0.13125,
-     "pointShare": 0.27312359011844034,
-     "finish": 0.19327293042046328,
-     "outright": 0.126875,
-     "turns": 48.474375,
-     "decided": 0.934375
+     "games": 1800,
+     "wins": 212,
+     "winRate": 0.11777777777777777,
+     "pointShare": 0.2637797989979143,
+     "finish": 0.18315092949250356,
+     "outright": 0.11388888888888889,
+     "turns": 48.852777777777774,
+     "decided": 0.9294444444444444
     },
     {
      "id": "random-v1",
-     "rating": 270,
-     "lo": 165,
-     "hi": 339,
+     "rating": 269,
+     "lo": 161,
+     "hi": 341,
      "aboveNext": null,
-     "games": 1600,
+     "games": 1800,
      "wins": 0,
      "winRate": 0,
-     "pointShare": 0.1487554269587068,
-     "finish": 0.08108698843997111,
+     "pointShare": 0.1487843904378735,
+     "finish": 0.08132738366078116,
      "outright": 0,
-     "turns": 46.685,
-     "decided": 0.94
+     "turns": 46.791666666666664,
+     "decided": 0.9372222222222222
     }
    ],
    "matrix": {
@@ -2993,6 +3586,13 @@
       "winRate": 0.35,
       "pointShare": 0.404860646394299,
       "finish": 0.37544437199214803
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 62,
+      "winRate": 0.31,
+      "pointShare": 0.38249578669592615,
+      "finish": 0.34685864392729987
      },
      "greedy-v1": {
       "games": 200,
@@ -3052,6 +3652,13 @@
       "pointShare": 0.5109958258122124,
       "finish": 0.513414727699373
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 94,
+      "winRate": 0.47,
+      "pointShare": 0.4853684001568076,
+      "finish": 0.4743684341669374
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 200,
@@ -3109,6 +3716,13 @@
       "winRate": 0.255,
       "pointShare": 0.3601648124670202,
       "finish": 0.3026851662370173
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 54,
+      "winRate": 0.27,
+      "pointShare": 0.3684859205588122,
+      "finish": 0.3180863328203242
      },
      "greedy-v1": {
       "games": 200,
@@ -3168,6 +3782,13 @@
       "pointShare": 0.48779365302433514,
       "finish": 0.48826311160933045
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 102,
+      "winRate": 0.51,
+      "pointShare": 0.5018241376824037,
+      "finish": 0.5030757551164718
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 199,
@@ -3225,6 +3846,13 @@
       "winRate": 0.48,
       "pointShare": 0.4878667358955637,
       "finish": 0.47694092719907594
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 92,
+      "winRate": 0.46,
+      "pointShare": 0.4736625199552574,
+      "finish": 0.4616707429644272
      },
      "greedy-v1": {
       "games": 200,
@@ -3284,6 +3912,13 @@
       "pointShare": 0.5121332641044365,
       "finish": 0.523059072800924
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 93,
+      "winRate": 0.465,
+      "pointShare": 0.4854723159901556,
+      "finish": 0.47279279355134163
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 198,
@@ -3304,6 +3939,71 @@
       "winRate": 0.49,
       "pointShare": 0.5017941559937372,
       "finish": 0.5028409201059025
+     }
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "greedy-full-combo": {
+      "games": 200,
+      "wins": 138,
+      "winRate": 0.69,
+      "pointShare": 0.6175042133040736,
+      "finish": 0.6531413560727002
+     },
+     "greedy-full-combo-perf": {
+      "games": 200,
+      "wins": 106,
+      "winRate": 0.53,
+      "pointShare": 0.5146315998431923,
+      "finish": 0.5256315658330625
+     },
+     "greedy-full-economy": {
+      "games": 200,
+      "wins": 146,
+      "winRate": 0.73,
+      "pointShare": 0.6315140794411878,
+      "finish": 0.6819136671796758
+     },
+     "greedy-full-probe": {
+      "games": 200,
+      "wins": 98,
+      "winRate": 0.49,
+      "pointShare": 0.4981758623175962,
+      "finish": 0.49692424488352804
+     },
+     "greedy-full-probe-perf": {
+      "games": 200,
+      "wins": 108,
+      "winRate": 0.54,
+      "pointShare": 0.5263374800447427,
+      "finish": 0.5383292570355728
+     },
+     "greedy-full-probe-perf-r15": {
+      "games": 200,
+      "wins": 107,
+      "winRate": 0.535,
+      "pointShare": 0.5145276840098445,
+      "finish": 0.5272072064486583
+     },
+     "greedy-v1": {
+      "games": 200,
+      "wins": 198,
+      "winRate": 0.99,
+      "pointShare": 0.810970529966293,
+      "finish": 0.8978250779311723
+     },
+     "random-v1": {
+      "games": 200,
+      "wins": 200,
+      "winRate": 1,
+      "pointShare": 0.8509839017287922,
+      "finish": 0.9167494545727393
+     },
+     "rl-econ-level": {
+      "games": 200,
+      "wins": 99,
+      "winRate": 0.495,
+      "pointShare": 0.5038544963177468,
+      "finish": 0.5139858690513621
      }
     },
     "greedy-v1": {
@@ -3348,6 +4048,13 @@
       "winRate": 0.01,
       "pointShare": 0.18818217716102076,
       "finish": 0.08895985220144802
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 2,
+      "winRate": 0.01,
+      "pointShare": 0.18902947003370701,
+      "finish": 0.10217492206882639
      },
      "random-v1": {
       "games": 200,
@@ -3407,6 +4114,13 @@
       "pointShare": 0.14520511470524655,
       "finish": 0.0794835905323112
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 0,
+      "winRate": 0,
+      "pointShare": 0.149016098271208,
+      "finish": 0.08325054542726072
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 0,
@@ -3465,6 +4179,13 @@
       "pointShare": 0.4982058440062629,
       "finish": 0.49715907989409736
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 200,
+      "wins": 101,
+      "winRate": 0.505,
+      "pointShare": 0.4961455036822532,
+      "finish": 0.4860141309486377
+     },
      "greedy-v1": {
       "games": 200,
       "wins": 197,
@@ -3483,143 +4204,158 @@
    }
   },
   "creative": {
-   "games": 1800,
-   "pairs": 36,
+   "games": 2250,
+   "pairs": 45,
    "ranking": [
     {
-     "id": "greedy-full-probe-perf",
-     "rating": 2115,
-     "lo": 2086,
-     "hi": 2148,
-     "aboveNext": 0.851,
-     "games": 400,
-     "wins": 278,
-     "winRate": 0.695,
-     "pointShare": 0.6282689836926135,
-     "finish": 0.6233593302605028,
-     "outright": 0.455,
-     "turns": 87.2775,
-     "decided": 0.665
+     "id": "greedy-full-probe-perf-r15-lean",
+     "rating": 2129,
+     "lo": 2097,
+     "hi": 2169,
+     "aboveNext": 0.561,
+     "games": 450,
+     "wins": 303,
+     "winRate": 0.6733333333333333,
+     "pointShare": 0.6135932864227099,
+     "finish": 0.6143712844765443,
+     "outright": 0.4577777777777778,
+     "turns": 87.44666666666667,
+     "decided": 0.6711111111111111
     },
     {
-     "id": "greedy-full-probe-perf-r15",
-     "rating": 2099,
-     "lo": 2072,
-     "hi": 2133,
-     "aboveNext": 0.779,
-     "games": 400,
-     "wins": 270,
-     "winRate": 0.675,
-     "pointShare": 0.62281431781852,
-     "finish": 0.6223979514199399,
-     "outright": 0.445,
-     "turns": 88.6125,
-     "decided": 0.645
+     "id": "greedy-full-probe-perf",
+     "rating": 2125,
+     "lo": 2102,
+     "hi": 2155,
+     "aboveNext": 0.848,
+     "games": 450,
+     "wins": 301,
+     "winRate": 0.6688888888888889,
+     "pointShare": 0.6116724002114555,
+     "finish": 0.6073572864715983,
+     "outright": 0.44,
+     "turns": 86.86888888888889,
+     "decided": 0.6688888888888889
     },
     {
      "id": "rl-econ-level",
-     "rating": 2089,
-     "lo": 2059,
-     "hi": 2123,
-     "aboveNext": 0.464,
-     "games": 400,
-     "wins": 265,
-     "winRate": 0.6625,
-     "pointShare": 0.6146233409366498,
-     "finish": 0.6121791589410318,
-     "outright": 0.44,
-     "turns": 89.4,
-     "decided": 0.65
+     "rating": 2107,
+     "lo": 2078,
+     "hi": 2139,
+     "aboveNext": 0.48,
+     "games": 450,
+     "wins": 291,
+     "winRate": 0.6466666666666666,
+     "pointShare": 0.6028608180503066,
+     "finish": 0.5994753900676805,
+     "outright": 0.42,
+     "turns": 90.53333333333333,
+     "decided": 0.64
+    },
+    {
+     "id": "greedy-full-probe-perf-r15",
+     "rating": 2107,
+     "lo": 2082,
+     "hi": 2136,
+     "aboveNext": 0.648,
+     "games": 450,
+     "wins": 291,
+     "winRate": 0.6466666666666666,
+     "pointShare": 0.6047446611569386,
+     "finish": 0.6041464964272338,
+     "outright": 0.4311111111111111,
+     "turns": 87.83111111111111,
+     "decided": 0.6555555555555556
     },
     {
      "id": "greedy-full-probe",
-     "rating": 2089,
-     "lo": 2059,
-     "hi": 2123,
-     "aboveNext": 0.64,
-     "games": 400,
-     "wins": 265,
-     "winRate": 0.6625,
-     "pointShare": 0.6097821101253226,
-     "finish": 0.6066673677460369,
-     "outright": 0.415,
-     "turns": 91.7825,
-     "decided": 0.6175
+     "rating": 2100,
+     "lo": 2073,
+     "hi": 2133,
+     "aboveNext": 0.662,
+     "games": 450,
+     "wins": 287,
+     "winRate": 0.6377777777777778,
+     "pointShare": 0.5951074175242888,
+     "finish": 0.5933799371305599,
+     "outright": 0.4022222222222222,
+     "turns": 91.95111111111112,
+     "decided": 0.6177777777777778
     },
     {
      "id": "greedy-full-combo-perf",
-     "rating": 2076,
-     "lo": 2039,
-     "hi": 2119,
-     "aboveNext": 1,
-     "games": 400,
-     "wins": 259,
-     "winRate": 0.6475,
-     "pointShare": 0.6007659687789464,
-     "finish": 0.6000256193455775,
-     "outright": 0.445,
-     "turns": 85.63,
-     "decided": 0.6875
+     "rating": 2090,
+     "lo": 2057,
+     "hi": 2126,
+     "aboveNext": 0.995,
+     "games": 450,
+     "wins": 281,
+     "winRate": 0.6244444444444445,
+     "pointShare": 0.585021142538294,
+     "finish": 0.5855304093620138,
+     "outright": 0.42444444444444446,
+     "turns": 87.06,
+     "decided": 0.6733333333333333
     },
     {
      "id": "greedy-full-combo",
-     "rating": 2005,
-     "lo": 1974,
-     "hi": 2037,
-     "aboveNext": 0.996,
-     "games": 400,
-     "wins": 224,
-     "winRate": 0.56,
-     "pointShare": 0.5473905302478417,
-     "finish": 0.5500509490680112,
-     "outright": 0.4175,
-     "turns": 83.765,
-     "decided": 0.705
+     "rating": 2024,
+     "lo": 1993,
+     "hi": 2056,
+     "aboveNext": 1,
+     "games": 450,
+     "wins": 244,
+     "winRate": 0.5422222222222223,
+     "pointShare": 0.5347200649624567,
+     "finish": 0.5363839436860826,
+     "outright": 0.4,
+     "turns": 84.24,
+     "decided": 0.7022222222222222
     },
     {
      "id": "greedy-full-economy",
-     "rating": 1927,
-     "lo": 1880,
-     "hi": 1976,
+     "rating": 1942,
+     "lo": 1896,
+     "hi": 1986,
      "aboveNext": 1,
-     "games": 400,
-     "wins": 188,
-     "winRate": 0.47,
-     "pointShare": 0.4956618121560537,
-     "finish": 0.48599700119445627,
-     "outright": 0.355,
-     "turns": 82.125,
-     "decided": 0.74
+     "games": 450,
+     "wins": 201,
+     "winRate": 0.44666666666666666,
+     "pointShare": 0.48125907320817707,
+     "finish": 0.47179547290101714,
+     "outright": 0.3377777777777778,
+     "turns": 82.6288888888889,
+     "decided": 0.7355555555555555
     },
     {
      "id": "greedy-v1",
      "rating": 1200,
-     "lo": 1123,
+     "lo": 1124,
      "hi": 1287,
      "aboveNext": 1,
-     "games": 400,
+     "games": 450,
      "wins": 51,
-     "winRate": 0.1275,
-     "pointShare": 0.2514365354651802,
-     "finish": 0.24524051929120566,
-     "outright": 0.1175,
-     "turns": 79.645,
-     "decided": 0.745
+     "winRate": 0.11333333333333333,
+     "pointShare": 0.24112564508847203,
+     "finish": 0.2342511991567809,
+     "outright": 0.10444444444444445,
+     "turns": 79.4,
+     "decided": 0.7466666666666667
     },
     {
      "id": "random-v1",
      "rating": 514,
-     "lo": 440,
+     "lo": 441,
      "hi": 594,
      "aboveNext": null,
-     "games": 400,
+     "games": 450,
      "wins": 0,
      "winRate": 0,
-     "pointShare": 0.12925640077887224,
-     "finish": 0.15408210273323844,
+     "pointShare": 0.12989549083690127,
+     "finish": 0.15330858032049002,
      "outright": 0,
-     "turns": 82.6175,
-     "decided": 0.725
+     "turns": 82.13777777777777,
+     "decided": 0.7244444444444444
     }
    ],
    "matrix": {
@@ -3658,6 +4394,13 @@
       "winRate": 0.36,
       "pointShare": 0.41301550993021513,
       "finish": 0.4124547321308838
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 20,
+      "winRate": 0.4,
+      "pointShare": 0.4333563426793786,
+      "finish": 0.42704790063065473
      },
      "greedy-v1": {
       "games": 50,
@@ -3717,6 +4460,13 @@
       "pointShare": 0.45270508316309993,
       "finish": 0.44767334129822367
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 22,
+      "winRate": 0.44,
+      "pointShare": 0.4590625326130708,
+      "finish": 0.4695687294935006
+     },
      "greedy-v1": {
       "games": 50,
       "wins": 50,
@@ -3774,6 +4524,13 @@
       "winRate": 0.22,
       "pointShare": 0.3605746470570297,
       "finish": 0.3264479671353934
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 13,
+      "winRate": 0.26,
+      "pointShare": 0.3660371616251642,
+      "finish": 0.3581832465535053
      },
      "greedy-v1": {
       "games": 50,
@@ -3833,6 +4590,13 @@
       "pointShare": 0.4985008829331349,
       "finish": 0.5176647808642119
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 22,
+      "winRate": 0.44,
+      "pointShare": 0.47770987671601894,
+      "finish": 0.48708049220674016
+     },
      "greedy-v1": {
       "games": 50,
       "wins": 50,
@@ -3890,6 +4654,13 @@
       "winRate": 0.52,
       "pointShare": 0.5020269440471793,
       "finish": 0.5074739378923242
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 23,
+      "winRate": 0.46,
+      "pointShare": 0.47889973236218913,
+      "finish": 0.47934093616036044
      },
      "greedy-v1": {
       "games": 50,
@@ -3949,6 +4720,13 @@
       "pointShare": 0.49797305595282076,
       "finish": 0.4925260621076758
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 21,
+      "winRate": 0.42,
+      "pointShare": 0.46018740786428514,
+      "finish": 0.4581348564855858
+     },
      "greedy-v1": {
       "games": 50,
       "wins": 50,
@@ -3969,6 +4747,71 @@
       "winRate": 0.44,
       "pointShare": 0.49276115659302344,
       "finish": 0.496968541426374
+     }
+    },
+    "greedy-full-probe-perf-r15-lean": {
+     "greedy-full-combo": {
+      "games": 50,
+      "wins": 30,
+      "winRate": 0.6,
+      "pointShare": 0.5666436573206214,
+      "finish": 0.5729520993693452
+     },
+     "greedy-full-combo-perf": {
+      "games": 50,
+      "wins": 28,
+      "winRate": 0.56,
+      "pointShare": 0.5409374673869294,
+      "finish": 0.5304312705064995
+     },
+     "greedy-full-economy": {
+      "games": 50,
+      "wins": 37,
+      "winRate": 0.74,
+      "pointShare": 0.6339628383748358,
+      "finish": 0.6418167534464946
+     },
+     "greedy-full-probe": {
+      "games": 50,
+      "wins": 28,
+      "winRate": 0.56,
+      "pointShare": 0.5222901232839811,
+      "finish": 0.5129195077932599
+     },
+     "greedy-full-probe-perf": {
+      "games": 50,
+      "wins": 27,
+      "winRate": 0.54,
+      "pointShare": 0.5211002676378109,
+      "finish": 0.5206590638396396
+     },
+     "greedy-full-probe-perf-r15": {
+      "games": 50,
+      "wins": 29,
+      "winRate": 0.58,
+      "pointShare": 0.5398125921357149,
+      "finish": 0.5418651435144143
+     },
+     "greedy-v1": {
+      "games": 50,
+      "wins": 50,
+      "winRate": 1,
+      "pointShare": 0.8413614779251921,
+      "finish": 0.8536633619186168
+     },
+     "random-v1": {
+      "games": 50,
+      "wins": 50,
+      "winRate": 1,
+      "pointShare": 0.8649917886988665,
+      "finish": 0.8528795989814971
+     },
+     "rl-econ-level": {
+      "games": 50,
+      "wins": 24,
+      "winRate": 0.48,
+      "pointShare": 0.4912393650404404,
+      "finish": 0.5021547609191306
      }
     },
     "greedy-v1": {
@@ -4013,6 +4856,13 @@
       "winRate": 0,
       "pointShare": 0.15201054067893283,
       "finish": 0.1570334547932282
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 0,
+      "winRate": 0,
+      "pointShare": 0.15863852207480775,
+      "finish": 0.14633663808138356
      },
      "random-v1": {
       "games": 50,
@@ -4072,6 +4922,13 @@
       "pointShare": 0.13141300623527008,
       "finish": 0.1490367159525905
      },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 0,
+      "winRate": 0,
+      "pointShare": 0.13500821130113355,
+      "finish": 0.1471204010185029
+     },
      "greedy-v1": {
       "games": 50,
       "wins": 0,
@@ -4129,6 +4986,13 @@
       "winRate": 0.56,
       "pointShare": 0.5072388434069766,
       "finish": 0.503031458573626
+     },
+     "greedy-full-probe-perf-r15-lean": {
+      "games": 50,
+      "wins": 26,
+      "winRate": 0.52,
+      "pointShare": 0.5087606349595596,
+      "finish": 0.49784523908086953
      },
      "greedy-v1": {
       "games": 50,
