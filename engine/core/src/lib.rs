@@ -9,6 +9,7 @@
 //! names.ts is display text for the app and stays in TypeScript.
 
 pub mod actions;
+pub mod afterstate;
 pub mod bot;
 pub mod bot_full;
 pub mod canon;

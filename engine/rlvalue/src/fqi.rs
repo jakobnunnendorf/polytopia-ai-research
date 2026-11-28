@@ -31,7 +31,7 @@ struct Sample {
 }
 
 /// (A / n + ridge I) w = b / n by Gaussian elimination with partial pivoting
-fn solve(a: &[[f64; K]; K], b: &[f64; K], n: f64, ridge: f64) -> Option<Vec<f64>> {
+pub(crate) fn solve(a: &[[f64; K]; K], b: &[f64; K], n: f64, ridge: f64) -> Option<Vec<f64>> {
     let mut m = [[0.0; K + 1]; K];
     for i in 0..K {
         for j in 0..K {
@@ -58,16 +58,16 @@ fn solve(a: &[[f64; K]; K], b: &[f64; K], n: f64, ridge: f64) -> Option<Vec<f64>
 }
 
 #[derive(Default, Clone)]
-struct Acc {
-    a: [[f64; K]; K],
-    b: [f64; K],
-    n: u32,
+pub(crate) struct Acc {
+    pub(crate) a: [[f64; K]; K],
+    pub(crate) b: [f64; K],
+    pub(crate) n: u32,
     yy: f64,
     y: f64,
 }
 
 impl Acc {
-    fn add(&mut self, p: &[f64; K], y: f64) {
+    pub(crate) fn add(&mut self, p: &[f64; K], y: f64) {
         for i in 0..K {
             for j in 0..K {
                 self.a[i][j] += p[i] * p[j];

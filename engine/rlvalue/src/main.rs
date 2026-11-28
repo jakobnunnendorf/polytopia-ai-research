@@ -22,6 +22,7 @@ use std::io::{BufRead, BufWriter, Write};
 use std::path::PathBuf;
 use std::time::Instant;
 
+mod afterstate_fit;
 mod fqi;
 mod level;
 mod vi;
@@ -553,6 +554,8 @@ const USAGE: &str = "usage:
                                  (level sets: value iteration over (turn, level[, income / bucket]) -> policy-bB-mM.tsv)
   rl-value fit-fqi --train <file.tsv>[,...] --out <dir> [--min-count 100,1000] [--ridge 1e-4]
                                                                           (fitted Q over the full state -> policy-fqi-mM.json)
+  rl-value fit-v --train <file.tsv> --out <value.json> [--min-count 1000] [--ridge 1e-4]
+                          (Monte Carlo value of the base model's own play over the full state, for full.valueModel)
   rl-value eval --policy <policy.tsv> [--n 10000] [--seed-start 1000000000] --out <file.json>
 collect, check and eval take the setup flags; --driver bot|random|fixed:K|policy:<file> picks the strategic
 action of the learner each turn; --boost 2 is the weight multiplier of an action; --actions strategic5|spend3|spend4|econ5|army5|research5|econ-research25|econ5-sym|econ-research-sym25
@@ -569,6 +572,7 @@ fn main() {
         "fit-vi" => vi::fit_vi_cmd(&m),
         "fit-level" => level::fit_level_cmd(&m),
         "fit-fqi" => fqi::fit_fqi_cmd(&m),
+        "fit-v" => afterstate_fit::fit_v_cmd(&m),
         "eval" => vi::eval(&m),
         _ => {
             println!("{USAGE}");

@@ -1,0 +1,99 @@
+% Experiment report. Fixed sections: see experiments/38-rl-afterstate-value/report.tex and experiments/README.md.
+% Build: npm run experiment:report -- 38-rl-afterstate-value
+\documentclass{../polyexp}
+\begin{document}
+\input{generated}
+\ExpHeader
+
+\section{Question and hypothesis}
+\textbf{The idea (David, 28 Nov 2026, issue \#166: option B, ``When A is finished also start B!'').} Experiments
+29--37 let a learner pick a \emph{level}, a weight factor that moves one step per turn; on Probe Lean none beat the
+base. Option B puts the learned values into the single decisions instead: Probe Lean's own play is evaluated by
+Monte Carlo (V\textsubscript{t}(s), the expected rest-of-game score given the full learner state), and each
+purchase is scored by how much it raises that value. That is one step of policy improvement on Probe Lean, restricted
+to spending (research, train, build, upgrade); unit moves and attacks are untouched (Jakob's unit-value line).
+
+\textbf{Prediction} (before any run of this experiment):
+\begin{enumerate}
+  \item \emph{The value fits}: on the held-out tenth of the games, $R^2 \ge 0.8$ for the rest-of-game score.
+  \item \emph{The sweep has an inside optimum}: the weakest weight ($0.0125$) is within $\pm30$ of Probe Lean on
+        the validation seeds, the strongest ($0.2$) loses at least 100.
+  \item \emph{A small gain at best}: the chosen weight is between $-20$ and $+60$ against Probe Lean on the
+        evaluation seeds and does \emph{not} pass the \#171 rule.
+  \item \emph{It shifts spending to research}: at the chosen weight, the learner ends with at least 0.5 more techs
+        and fewer units than Probe Lean (2{,}000 check seeds).
+\end{enumerate}
+\textbf{Against the prediction:} a PASS would mean that the learned value of the full state carries information the
+tuned weights lack, and that the place to use it is the single decision, not a level.
+
+\section{Mechanism}
+\texttt{engine/core/src/afterstate.rs}: $V_t(s) = w_t \cdot \phi(s)$, one linear model per game turn $t$ over the 11
+features of experiment 37 (1, cities, income, units, city levels, techs, scaled to about 1, and income$^2$,
+techs$^2$, cities$\cdot$income, income$\cdot$techs, units$\cdot$income). \texttt{rl-value fit-v}
+(\texttt{engine/rlvalue/src/afterstate\_fit.rs}) fits each $w_t$ by least squares (ridge $10^{-4}$) on the observed
+return \emph{final score $-$ score now} at every learner turn of Probe Lean's own games (Monte Carlo policy
+evaluation, $\gamma = 1$); the last tenth of the games is held out.
+
+\texttt{bot\_full.rs}, \texttt{score\_full\_with}: for an action that spends stars (\texttt{purchase\_cost} $> 0$:
+research, train, build, upgrade), with $s'$ the state after it (on a copy),
+\[ \text{score} \mathrel{+}= \texttt{value} \cdot \big(\text{score}(s') - \text{score}(s) + V_t(s') - V_t(s)\big), \]
+added after the type and id weights, before the economy plan. Knobs \texttt{value} (default 0 = off; 0 keeps every
+score's bits, a test checks) and \texttt{valueModel} (the fitted weights, inline in the model's \texttt{full}
+weights). Every other action is unchanged.
+
+\section{Setup}
+Base and opponents as in 34--37: learner Probe Lean (\texttt{greedy-full-probe-perf-r15-lean}), opponents r15,
+probe-perf and the anchor probe-perf, shuffled per seed; Perfection, 16$\times$16 Continents, 4 players, Crazy,
+learner Xin-xi in the human seat. Data: 300{,}000 games of Probe Lean itself (\texttt{collect --driver bot}, training
+seeds $1\dots300{,}000$). Candidates: Probe Lean's \texttt{model.json} with \texttt{value} and the fitted
+\texttt{valueModel} added (\texttt{candidates/value-*/model.json}).
+
+\emph{Sizing.} The term competes with Probe Lean's purchase scores: research about $35 \times 0.31 \approx 11$,
+training about 90, building a few points (type weight 0.19). A purchase's advantage is a few hundred points (a tech
+scores 100 per tier at once). Weights $0.0125, 0.025, 0.05, 0.1, 0.2$ ($\times2$ apart) give terms from a few points
+(can only break near ties) to about 50 (overrides most purchase choices); the weakest is included as the near-off
+point. Each weight is played on the 2{,}000 validation seeds ($700{,}000{,}000\dots$) with \texttt{rl-gate}; the best
+mean is gated once on the 10{,}000 evaluation seeds; behaviour from \texttt{rl-value check} on the 2{,}000 check seeds.
+
+Commands (from \texttt{engine/}):
+\begin{verbatim}
+B=./target/release/rl-value; R=target/rl-value; E=../experiments/38-rl-afterstate-value
+$B collect --model greedy-full-probe-perf-r15-lean --actions research5 --driver bot --games 300000 \
+   --seed-start 1 --out $R/lean-bot.tsv
+$B fit-v --train $R/lean-bot.tsv --out $E/value-model.json
+python3 $E/make-candidates.py          # candidates/value-<w>/model.json
+rl-gate --candidate experiments/38-rl-afterstate-value/candidates/value-<w> \
+   --base greedy-full-probe-perf-r15-lean --n 2000 --seed-start 700000000 --no-info15
+rl-gate --candidate experiments/38-rl-afterstate-value/candidates/value-<best> --base greedy-full-probe-perf-r15-lean
+\end{verbatim}
+
+\section{Results}
+% WHEN: after the runs. The tables and plots below are generated from the measured data; add two to four sentences that read them.
+\ExpResults
+
+\todo{claude}{Read the tables: the best point, the size of the effect against the noise (about $\pm$1.2 points on a 6-model mean), the head-to-head.}
+
+\section{Behaviour}
+% WHEN: after the runs. WHO: both. One count the mechanism should change, plus what was seen in watched games.
+\todo{claude}{The behaviour metric: one count the mechanism should change, with base and new value.}
+\todo{jakob}{What you saw in the live games, if you watched any.}
+
+\section{Interpretation}
+% WHEN: after the runs. WHO: both. Why it worked or did not; was the prediction right?
+\todo{claude}{Why the result came out this way, and whether the prediction held.}
+\todo{jakob}{Your reading: agree, disagree, what is missing?}
+
+\section{Threats to validity}
+% WHO: Claude. What could make this result wrong or narrow: panel, map sizes, sample size, interactions with other knobs.
+\todo{claude}{Two or three concrete threats.}
+
+\section{Verdict and next step}
+% WHO: Claude proposes by the keep rules (.claude/skills/model-experiment/SKILL.md); Jakob decides anything outside them.
+\todo{claude}{Kept or not, under which keep rule, the champion afterwards, and the next experiment this suggests.}
+
+\section{Notes for the paper}
+% WHO: Jakob, with Claude's draft. What this experiment contributes: a claim, a figure, a negative result worth a line.
+\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+\todo{jakob}{Is this worth a place in the paper? Where?}
+
+\end{document}

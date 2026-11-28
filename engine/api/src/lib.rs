@@ -277,6 +277,8 @@ fn full_weights_to_json(w: &polycore::bot_full::FullWeights) -> Value {
         "moveNoise": w.move_noise,
         "spread": w.spread,
         "field": w.field,
+        "value": w.value,
+        "valueModel": w.value_model.as_ref().map_or(Value::Null, |m| m.to_json()),
     })
 }
 

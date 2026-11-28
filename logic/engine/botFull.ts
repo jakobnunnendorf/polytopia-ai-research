@@ -54,7 +54,18 @@ export type FullWeights = {
    * reference bot predates it and the parity tests run at field 0.
    */
   field: number;
+  /**
+   * weight of the learned afterstate value on purchases (research, train, build, upgrade): score gained
+   * + V(after) - V(before) under `valueModel` (experiment 38, engine/core/src/afterstate.rs; 0 = off).
+   * Only the Rust bot implements it.
+   */
+  value: number;
+  /** the learned value V_t(s) by game turn (`rl-value fit-v`); null = off */
+  valueModel: AfterstateValueModel | null;
 };
+
+/** engine/core/src/afterstate.rs ValueModel: one linear model per game turn over the named features */
+export type AfterstateValueModel = { features: string[]; weights: (number[] | null)[] };
 
 export type PartialFullWeights = { [K in keyof FullWeights]?: FullWeights[K] extends number ? number : Partial<FullWeights[K]> };
 

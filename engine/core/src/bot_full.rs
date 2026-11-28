@@ -172,6 +172,11 @@ pub struct FullWeights {
     /// front (0 = off)
     /// [EMAI RL 2.0 p.107: value iteration on a gridworld]
     pub field: f64,
+    /// weight of the learned afterstate value on purchases (research, train, build, upgrade):
+    /// score gained + V(after) - V(before) under `value_model` (0 = off; experiment 38)
+    pub value: f64,
+    /// the learned value V_t(s) by game turn (`rl-value fit-v`); None = off
+    pub value_model: Option<std::sync::Arc<crate::afterstate::ValueModel>>,
 }
 
 /// botFull.ts DEFAULT_FULL_WEIGHTS
@@ -197,6 +202,8 @@ pub fn default_full_weights() -> FullWeights {
         move_noise: 0.0,
         spread: 0.0,
         field: 0.0,
+        value: 0.0,
+        value_model: None,
     }
 }
 
@@ -235,11 +242,15 @@ pub fn full_weights(p: &serde_json::Value) -> Result<FullWeights, String> {
     merge_table(&mut w.unit, o.get("unit"), "unit", |k| UnitType::from_id(k).map(|t| t as usize))?;
     merge_table(&mut w.build, o.get("build"), "build", |k| Build::from_id(k).map(|t| t as usize))?;
     merge_table(&mut w.reward, o.get("reward"), "reward", |k| Reward::from_id(k).map(|t| t as usize))?;
-    for (key, slot) in [("centre", &mut w.centre), ("defend", &mut w.defend), ("defendRadius", &mut w.defend_radius), ("techUse", &mut w.tech_use), ("techUseless", &mut w.tech_useless), ("front", &mut w.front), ("roads", &mut w.roads), ("breakPeace", &mut w.break_peace), ("plan", &mut w.plan), ("reserve", &mut w.reserve), ("moveNoise", &mut w.move_noise), ("spread", &mut w.spread), ("field", &mut w.field)] {
+    for (key, slot) in [("centre", &mut w.centre), ("defend", &mut w.defend), ("defendRadius", &mut w.defend_radius), ("techUse", &mut w.tech_use), ("techUseless", &mut w.tech_useless), ("front", &mut w.front), ("roads", &mut w.roads), ("breakPeace", &mut w.break_peace), ("plan", &mut w.plan), ("reserve", &mut w.reserve), ("moveNoise", &mut w.move_noise), ("spread", &mut w.spread), ("field", &mut w.field), ("value", &mut w.value)] {
         match o.get(key) {
             None | Some(serde_json::Value::Null) => {}
             Some(c) => *slot = c.as_f64().ok_or_else(|| format!("full.{key}: expected a number"))?,
         }
+    }
+    match o.get("valueModel") {
+        None | Some(serde_json::Value::Null) => {}
+        Some(m) => w.value_model = Some(std::sync::Arc::new(crate::afterstate::ValueModel::from_json(m)?)),
     }
     Ok(w)
 }
@@ -508,6 +519,11 @@ fn score_full_with(s: &GameState, a: &Action, w: &FullWeights, cache: &mut Optio
         Action::BreakPeace { player } if endgame_break(s, player, w) => 100.0,
         _ => score,
     };
+    // the learned afterstate value (experiment 38); guarded: value 0 keeps the exact bits
+    let out = match (&w.value_model, w.value != 0.0) {
+        (Some(m), true) if purchase_cost(s, a) > 0 => out + w.value * afterstate_advantage(s, a, m),
+        _ => out,
+    };
     // guarded: with plan 0 (or an advantage of 0) the score keeps its exact bits
     if w.plan != 0.0 && crate::econ_plan::is_purchase(a) {
         let adv = crate::econ_plan::advantage(s, a, w, cache);
@@ -516,6 +532,16 @@ fn score_full_with(s: &GameState, a: &Action, w: &FullWeights, cache: &mut Optio
         }
     }
     out
+}
+
+/// score gained + V(after) - V(before) of a purchase under the learned value, on a copy of the state
+/// (0 when the model has no weights for this turn or the action does not apply)
+fn afterstate_advantage(s: &GameState, a: &Action, m: &crate::afterstate::ValueModel) -> f64 {
+    let mut after = s.clone();
+    if apply_action(&mut after, a).is_err() {
+        return 0.0;
+    }
+    m.advantage(s, &after).unwrap_or(0.0)
 }
 
 /// the stars an action spends: research, train, build and upgrade (0 for everything else)
@@ -622,6 +648,46 @@ mod tests {
     }
 
     /// a seeded 4-player 16x16 drylands domination game, as the trainer starts it
+    /// experiment 38: the afterstate value term. value 0 (or no model) keeps every score's bits; with a model
+    /// that values techs, research scores rise by value * (score gained + V(after) - V(before)), and nothing
+    /// that spends no stars changes. The weights survive the JSON round trip.
+    #[test]
+    fn afterstate_value_on_purchases_only() {
+        let mut s = test_game(11);
+        s.players[s.current as usize].stars = 30;
+        let techs = 1000.0; // V rises by techs / 20 * 1000 = 50 per tech
+        let mut wt = [0.0; 11];
+        wt[5] = techs;
+        let model = serde_json::json!({"features": crate::afterstate::FEATURES, "weights": vec![Some(wt); 40]});
+        let off = default_full_weights();
+        let zero = full_weights(&serde_json::json!({"value": 0.0, "valueModel": model})).unwrap();
+        let on = full_weights(&serde_json::json!({"value": 0.5, "valueModel": model})).unwrap();
+        assert!(on.value_model.is_some());
+        let acts = legal_actions(&s);
+        let mut research = 0;
+        for a in &acts {
+            let (b, z, o) = (score_full(&s, a, &off), score_full(&s, a, &zero), score_full(&s, a, &on));
+            assert_eq!(b.to_bits(), z.to_bits(), "{a:?}: value 0 changed the score");
+            if let Action::Research { .. } = a {
+                let mut after = s.clone();
+                apply_action(&mut after, a).unwrap();
+                let gained = (crate::state::score_of(&after, s.current) - crate::state::score_of(&s, s.current)) as f64;
+                assert!((o - b - 0.5 * (gained + 50.0)).abs() < 1e-9, "{a:?}: {b} -> {o}");
+                research += 1;
+            } else if purchase_cost(&s, a) == 0 {
+                assert_eq!(b.to_bits(), o.to_bits(), "{a:?}: not a purchase, but its score changed");
+            }
+        }
+        assert!(research > 0, "no research action in the test position");
+        let back = full_weights(&full_weights_json_for_test(&on)).unwrap();
+        assert_eq!(back, on);
+    }
+
+    /// the engine API's JSON shape of the two new knobs (engine/api full_weights_to_json writes the same)
+    fn full_weights_json_for_test(w: &FullWeights) -> serde_json::Value {
+        serde_json::json!({"value": w.value, "valueModel": w.value_model.as_ref().map(|m| m.to_json())})
+    }
+
     pub(crate) fn test_game(seed: i64) -> GameState {
         crate::state::create_game(&crate::state::NewGameOptions {
             map_size: Some(16),
