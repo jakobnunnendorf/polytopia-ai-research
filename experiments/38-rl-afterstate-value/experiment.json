@@ -6,10 +6,10 @@
   "issue": 166,
   "pr": 0,
   "date": "2026-11-28",
-  "status": "running",
-  "verdict": "pending",
+  "status": "done",
+  "verdict": "not kept",
   "base": "greedy-full-probe-perf-r15-lean",
-  "result": null,
+  "result": "Value of Probe Lean's own play: held-out R^2 0.52, unbiased at the start. Sweep on 2,000 validation seeds: every weight loses, -44 (0.000625) to -946 (0.04), growing with the weight. Best planned weight 0.00125 on 10,000 evaluation seeds: -41 (-66, -16), FAIL. Stronger weights end with fewer cities, income, units, levels and techs: V's slope is confounded and purchases look free",
   "question": "Does a value of the full state, learned by Monte Carlo from Probe Lean's own games, improve Probe Lean when each purchase (research, train, build, upgrade) is scored by its advantage under that value?",
   "change": "greedy-full knobs value (weight, default 0 = off) and valueModel (V_t(s) per turn, rl-value fit-v): each purchase gets value x (score gained + V_t(after) - V_t(before)); one step of policy improvement on Probe Lean",
   "method": "300k games of Probe Lean itself (training seeds 1..300,000); fit-v (one linear model per turn, 11 features, 10% of the games held out); weights 0.00125, 0.0025, 0.005, 0.01, 0.02, 0.04 (sized on real positions) on 2,000 validation seeds; the best by the #171 rule on those seeds gated on the 10,000 evaluation seeds against Probe Lean",
@@ -22,6 +22,7 @@
     {
       "name": "value",
       "tested": [
+        0.000625,
         0.00125,
         0.0025,
         0.005,
@@ -29,9 +30,22 @@
         0.02,
         0.04
       ],
-      "chosen": null
+      "chosen": 0.00125
     }
   ],
-  "headline": [],
+  "headline": [
+    {
+      "label": "Mean final score, 10,000 evaluation seeds: Probe Lean vs value 0.00125",
+      "base": 7499,
+      "new": 7459,
+      "unit": "points"
+    },
+    {
+      "label": "2,000 validation seeds: Probe Lean vs value 0.04",
+      "base": 7611,
+      "new": 6664,
+      "unit": "points"
+    }
+  ],
   "runs": []
 }

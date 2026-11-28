@@ -74,32 +74,108 @@ rl-gate --candidate experiments/38-rl-afterstate-value/candidates/value-<best> -
 \end{verbatim}
 
 \section{Results}
-% WHEN: after the runs. The tables and plots below are generated from the measured data; add two to four sentences that read them.
 \ExpResults
 
-\todo{claude}{Read the tables: the best point, the size of the effect against the noise (about $\pm$1.2 points on a 6-model mean), the head-to-head.}
+All numbers are copied from \texttt{value-model.json}, \texttt{val/gate-*.json}, the evaluation gate JSON and
+\texttt{check-value-*.json} in this folder (28 Nov 2026; per-seed rows dropped, the runs are deterministic).
+Data: 300{,}000 games of Probe Lean, 8{,}535{,}338 rows, 1{,}465\,s on 10 threads.
+
+\paragraph{The value} (\texttt{fit-v}, 30 turn models, 270{,}000 games fitted, 30{,}000 held out): $R^2$ of the
+rest-of-game score 0.519 on the fitted games, 0.516 held out. At the first state the held-out mean of V is 6{,}962
+against an observed mean return of 6{,}930: unbiased on average, but half of the variance of a game's outcome is not
+in these features (opponents, map, fog).
+
+\paragraph{Sweep} (2{,}000 validation seeds against Probe Lean, base mean 7{,}611, p10 1{,}515). 0.000625 is the
+one extension below the planned grid, because the best point was at its low end:
+
+\begin{center}\small
+\begin{tabular}{rrrrrl}
+\toprule
+value & mean & mean $d$ (99\% bounds) & better / worse & p10 & verdict \\
+\midrule
+0.000625 & & $-44$ ($-89$, $+1$)       & 639 / 623 & 1{,}519.5 & FAIL (sign) \\
+0.00125  & 7{,}535 & $-75$ ($-129$, $-22$)   & 719 / 729 & 1{,}519.5 & FAIL (mean) \\
+0.0025   & 7{,}526 & $-85$ ($-157$, $-13$)   & 809 / 846 & 1{,}509.5 & FAIL (mean, p10) \\
+0.005    & 7{,}501 & $-110$ ($-187$, $-33$)  & 851 / 960 & 1{,}545 & FAIL (mean) \\
+0.01     & 7{,}392 & $-218$ ($-307$, $-129$) & 860 / 1{,}021 & 1{,}559.5 & FAIL (mean) \\
+0.02     & 7{,}176 & $-435$ ($-536$, $-333$) & 772 / 1{,}152 & 1{,}605 & FAIL (mean) \\
+0.04     & 6{,}664 & $-946$ ($-1{,}064$, $-829$) & 572 / 1{,}386 & 1{,}534 & FAIL (mean) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Evaluation seeds} (10{,}000, \texttt{rl-gate}): value $0.00125$, the best of the planned grid on the
+validation seeds (the extension, run after this gate, is not better), against Probe Lean: 7{,}459 against 7{,}499,
+mean $d$ $-41$ ($-66$, $-16$), 3{,}488 better, 3{,}635 worse, sign $p = 0.96$, p10 1{,}535 against 1{,}530:
+\textbf{FAIL} (mean significantly worse). 15 opponents (information only): $-15$ ($-57$, $+27$), 770 better, 665
+worse.
 
 \section{Behaviour}
-% WHEN: after the runs. WHO: both. One count the mechanism should change, plus what was seen in watched games.
-\todo{claude}{The behaviour metric: one count the mechanism should change, with base and new value.}
-\todo{jakob}{What you saw in the live games, if you watched any.}
+End of game on the 2{,}000 check seeds (\texttt{rl-value check}, row \texttt{bot}: the candidate as it is; Probe Lean
+from 35's check on the same seeds):
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+learner & mean score & p10 & cities & income & units & city levels & techs \\
+\midrule
+Probe Lean          & 7{,}514 & 1{,}514.5 & 2.56 & 17.00 & 12.29 & 13.68 & 20.41 \\
+value 0.00125       & 7{,}498 & 1{,}509.5 & 2.55 & 16.90 & 12.26 & 13.54 & 20.41 \\
+value 0.01          & 7{,}302 & 1{,}520   & 2.46 & 16.22 & 11.79 & 12.72 & 20.16 \\
+value 0.04          & 6{,}558 & 1{,}465   & 2.15 & 13.39 & 10.13 & 10.62 & 19.08 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The stronger the term, the less of \emph{everything} the learner ends with: fewer cities ($-0.41$ at 0.04), less
+income, fewer units, lower city levels and fewer techs. The term does not move spending from one purchase type to
+another; it makes purchases outrank the moves that capture villages and cities, and the economy that pays for
+later purchases shrinks.
 
 \section{Interpretation}
-% WHEN: after the runs. WHO: both. Why it worked or did not; was the prediction right?
-\todo{claude}{Why the result came out this way, and whether the prediction held.}
-\todo{jakob}{Your reading: agree, disagree, what is missing?}
+\textbf{Prediction 1 (held-out $R^2 \ge 0.8$): wrong}: 0.52.
+\textbf{Prediction 2 (weakest within $\pm30$, strongest loses at least 100): half right}: the strongest loses 946,
+but the weakest of the planned grid loses 75 (the extension, 0.000625, is at $-44$, not significant).
+\textbf{Prediction 3 ($-20$ to $+60$, no PASS): half right}: no PASS, but $-41$.
+\textbf{Prediction 4 (more techs, fewer units): wrong}: techs and units both fall.
+
+\textbf{The value is right on average and wrong at the margin.} V predicts the outcome of Probe Lean's games from
+the state it is in: states with more units, more techs and more income belong to better games. The afterstate term
+uses V's \emph{slope}: how much one more unit or tech, all else equal, would add. That slope is confounded: a state
+with one more unit is, in the data, usually a state of a stronger game (more cities, safer land), so V credits the
+unit with what the game around it did. The sizing run shows it: training a unit in turns 0--9 is worth $+1{,}050$
+points under V, research $+110$ to $+150$. And V has no stars in it, so every purchase looks free; the cost of
+spending, the move or capture it displaces, is not in the advantage.
+
+\textbf{Why even a tiny weight loses.} At 0.00125 the term moves research by about 0.15 points and early training by
+about 1.3, which only breaks near ties; still the mean falls by 41 on 10{,}000 seeds. As in 34--37, every change near
+Probe Lean costs a few dozen points: Probe Lean is a tuned point, and a change without information the tuning lacked
+only adds noise to its choices. Policy improvement needs a Q that is right about the \emph{difference} between the
+actions; a state value fitted on the base's own play, with these features, is not.
 
 \section{Threats to validity}
-% WHO: Claude. What could make this result wrong or narrow: panel, map sizes, sample size, interactions with other knobs.
-\todo{claude}{Two or three concrete threats.}
+\begin{itemize}
+  \item \emph{The features.} Five counts of the learner's own state, without stars, opponents or map; with stars and
+        a cost term the advantage could be less biased. This is one feature set, set before the runs.
+  \item \emph{Policy evaluation of the base only.} V is Probe Lean's value; a term built on it is one improvement step.
+        Iterating (re-fit V on the improved bot's games) was not tried, since the first step already loses.
+  \item \emph{The grid was re-sized} after a sizing check and a smoke run (on another value), before any sweep run;
+        the evaluation seeds were used once.
+\end{itemize}
 
 \section{Verdict and next step}
-% WHO: Claude proposes by the keep rules (.claude/skills/model-experiment/SKILL.md); Jakob decides anything outside them.
-\todo{claude}{Kept or not, under which keep rule, the champion afterwards, and the next experiment this suggests.}
+\textbf{Not kept}: no weight passes; the best, 0.00125, is significantly worse than Probe Lean ($-41$), and the loss
+grows with the weight to $-946$. The code stays (off by default). With 34--37 this closes the line on Probe Lean:
+neither a learned level (tables or fitted Q) nor a learned state value in the purchases beats the tuned base.
+Next step, if the line continues: a value with stars and the cost of a purchase in the features (so spending is not
+free), fitted on data where purchases vary independently of the game's strength (a random purchase in a fraction of
+the bot's turns), so that its slope is causal rather than correlational.
 
 \section{Notes for the paper}
-% WHO: Jakob, with Claude's draft. What this experiment contributes: a claim, a figure, a negative result worth a line.
-\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+Draft claim: a Monte Carlo value of the base's own play predicts its games' outcomes (held-out $R^2$ 0.52, unbiased
+at the start) but its slope is confounded, and using it to score single purchases loses at every weight ($-44$ to
+$-946$); a good predictor of the outcome is not a good guide to the action. Carried by the sweep table and the
+behaviour table.
 \todo{jakob}{Is this worth a place in the paper? Where?}
 
 \end{document}
