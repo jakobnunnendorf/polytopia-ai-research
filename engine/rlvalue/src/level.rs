@@ -12,24 +12,29 @@
 //! (the base bot) for the predicted gain.
 use crate::vi::DEFAULT_ACTION;
 use crate::{read, Traj, R};
-use rl_value::strategic::{level_key, ActionSet, State, NA};
+use rl_value::strategic::{level_key, ActionSet, State};
 use serde_json::json;
 use std::collections::HashMap;
 use std::io::{BufWriter, Write};
 use std::path::PathBuf;
 
 /// one state's transitions, by action (the level played): count, summed reward, successors (None: game over)
-#[derive(Default)]
 struct Cell {
-    n: [u32; NA],
-    r: [f64; NA],
-    next: [HashMap<Option<State>, u32>; NA],
+    n: Vec<u32>,
+    r: Vec<f64>,
+    next: Vec<HashMap<Option<State>, u32>>,
+}
+
+impl Cell {
+    fn new(na: usize) -> Cell {
+        Cell { n: vec![0; na], r: vec![0.0; na], next: vec![HashMap::new(); na] }
+    }
 }
 
 pub struct LevelVi {
     pub keys: Vec<State>,
-    pub n: Vec<[u32; NA]>,
-    pub q: Vec<[f64; NA]>,
+    pub n: Vec<Vec<u32>>,
+    pub q: Vec<Vec<f64>>,
     pub v: Vec<f64>,
     /// the level chosen in each state (the level before when no action has min-count samples)
     pub pi: Vec<usize>,
@@ -62,7 +67,7 @@ pub fn level_vi(train: &[Traj], set: &ActionSet, bucket: i32, min_count: u32) ->
                 Some(s1) => (tr.scores[i + 1] - tr.scores[i], Some(level_key(s1, a, bucket))),
                 None => (tr.fin - tr.scores[i], None),
             };
-            let c = cells.entry(k).or_default();
+            let c = cells.entry(k).or_insert_with(|| Cell::new(set.len()));
             c.n[a] += 1;
             c.r[a] += r as f64;
             *c.next[a].entry(nx).or_default() += 1;
@@ -75,8 +80,8 @@ pub fn level_vi(train: &[Traj], set: &ActionSet, bucket: i32, min_count: u32) ->
     let idx: HashMap<State, usize> = keys.iter().enumerate().map(|(i, k)| (*k, i)).collect();
     let m = keys.len();
     let (mut v, mut v_stay, mut pi) = (vec![0.0; m], vec![0.0; m], vec![0; m]);
-    let mut q = vec![[f64::NAN; NA]; m];
-    let mut n = vec![[0u32; NA]; m];
+    let mut q = vec![vec![f64::NAN; set.len()]; m];
+    let mut n = vec![vec![0u32; set.len()]; m];
     let val = |vals: &[f64], nx: &Option<State>| -> R<f64> {
         match nx {
             None => Ok(0.0),
@@ -85,7 +90,7 @@ pub fn level_vi(train: &[Traj], set: &ActionSet, bucket: i32, min_count: u32) ->
     };
     for (i, k) in keys.iter().enumerate() {
         let c = &cells[k];
-        n[i] = c.n;
+        n[i] = c.n.clone();
         let prev = k[1] as usize;
         // Q under the optimal values and under "keep the level" values
         let (mut tot, mut tot_s, mut cnt) = (0.0, 0.0, 0u32);
@@ -152,9 +157,6 @@ pub fn fit_level_cmd(m: &HashMap<String, String>) -> R<()> {
     if !set.is_level() {
         return Err(format!("{}: action set {} is not a level set (collect --actions econ5 --driver walk)", files[0], set.id));
     }
-    if set.len() > NA {
-        return Err(format!("{}: action set {} has {} levels; fit-level handles at most {NA} so far", files[0], set.id, set.len()));
-    }
     for f in &files[1..] {
         let (mt, tr) = read(f)?;
         for k in ["model", "opp", "players", "difficulty", "humanLearner", "actionSet"] {
@@ -178,7 +180,7 @@ pub fn fit_level_cmd(m: &HashMap<String, String>) -> R<()> {
         let r = level_vi(&train, set, bucket, mc)?;
         let visits: Vec<u32> = r.n.iter().map(|x| x.iter().sum()).collect();
         let total: u64 = visits.iter().map(|&x| x as u64).sum();
-        let mut share = [0u64; NA];
+        let mut share = vec![0u64; na];
         for i in 0..r.keys.len() {
             share[r.pi[i]] += visits[i] as u64;
         }
@@ -233,7 +235,7 @@ pub fn fit_level_cmd(m: &HashMap<String, String>) -> R<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rl_value::strategic::ECON5;
+    use rl_value::strategic::{ECON5, ECON_RESEARCH25};
 
     fn tr(levels: &[u8], scores: &[i32], fin: i32) -> Traj {
         let states = (0..levels.len()).map(|t| [t as i32, 1, 5, 1, 1, 1]).collect();
@@ -266,5 +268,19 @@ mod tests {
         let r = level_vi(&[a, b], &ECON5, 3, 1).unwrap();
         assert_eq!(r.keys.len(), 2, "income 7 and 2 fall in buckets 2 and 0");
         assert!(r.keys.contains(&[0, 3, 2, 0, 0, 0]) && r.keys.contains(&[0, 3, 0, 0, 0, 0]));
+    }
+
+    #[test]
+    fn level_vi_on_the_economy_research_pair() {
+        // from (x1, x1) = 17: economy down and research up (13 = x0.75, x1.33) then again (9 = x0.5, x2) gains 30 + 30;
+        // staying gains 10 + 10; economy down only (12) then stay gains 20 + 5
+        let g = vec![tr(&[13, 9], &[0, 30], 60), tr(&[17, 17], &[0, 10], 20), tr(&[12, 12], &[0, 20], 25)];
+        let r = level_vi(&g, &ECON_RESEARCH25, 0, 1).unwrap();
+        let s0 = r.keys.iter().position(|x| *x == [0, 17, 0, 0, 0, 0]).unwrap();
+        assert_eq!((r.pi[s0], r.v[s0], r.v_stay[s0]), (13, 60.0, 20.0));
+        assert_eq!((r.n[s0].len(), r.n[s0][13], r.n[s0][17], r.n[s0][12]), (25, 1, 1, 1));
+        assert_eq!(r.path(), vec![(0, 13), (1, 9)]);
+        // research two steps up at once (17 -> 19) is not a level walk, even with economy unchanged
+        assert!(level_vi(&[tr(&[19], &[0], 0)], &ECON_RESEARCH25, 0, 1).is_err());
     }
 }
