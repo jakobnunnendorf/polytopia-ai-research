@@ -56,10 +56,33 @@ $B fit-fqi --train $R/$A-lean-walk.tsv --min-count 100,1000 --out $R/fqi-$A-lean
 \end{verbatim}
 
 \section{Results}
-% WHEN: after the runs. The tables and plots below are generated from the measured data; add two to four sentences that read them.
 \ExpResults
 
-\todo{claude}{Read the tables: the best point, the size of the effect against the noise (about $\pm$1.2 points on a 6-model mean), the head-to-head.}
+\paragraph{Step 1: action check} (2{,}000 check seeds, each level held all game; \texttt{check.json}, 8 Dec 2026;
+Probe Lean 7{,}514, p10 1{,}514). A paired difference of a small change on 2{,}000 seeds has a standard error of
+roughly 15--20 points.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+level & mean & $d$ & p10 & cities & income & techs & better / worse \\
+\midrule
+$\times0.67$ & 7{,}394 & $-120$ & 1{,}514 & 2.50 & 16.25 & 20.40 & 739 / 908 \\
+$\times0.8$  & 7{,}444 & $-70$  & 1{,}504 & 2.50 & 16.43 & 20.46 & 663 / 775 \\
+$\times0.9$  & 7{,}469 & $-45$  & 1{,}510 & 2.52 & 16.64 & 20.44 & 483 / 544 \\
+$\times1$ (Probe Lean) & \textbf{7{,}514} & & 1{,}514 & 2.56 & 17.00 & 20.41 & \\
+$\times1.1$  & 7{,}505 & $-9$   & 1{,}524 & 2.57 & 17.12 & 20.44 & 489 / 669 \\
+$\times1.25$ & 7{,}490 & $-24$  & 1{,}514 & 2.61 & 17.30 & 20.33 & 659 / 846 \\
+$\times1.5$  & 7{,}355 & $-159$ & 1{,}494 & 2.67 & 17.47 & 19.86 & 646 / 1{,}072 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+No fixed level beats Probe Lean. The top is asymmetric: building a little more costs almost nothing on the mean
+($\times1.1$ $-9$, $\times1.25$ $-24$, within about one or two standard errors) but loses on more seeds than it wins
+(489 / 669 and 659 / 846); building less costs steadily more ($\times0.9$ $-45$, $\times0.8$ $-70$, $\times0.67$
+$-120$). Predictions: 1 half right (no level wins by more than 40, $\times1.1$ within $\pm40$, but $\times0.9$ just
+outside at $-45$); 2 right ($-120$ and $-159$).
 
 \section{Behaviour}
 % WHEN: after the runs. WHO: both. One count the mechanism should change, plus what was seen in watched games.
