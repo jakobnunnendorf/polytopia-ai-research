@@ -48,6 +48,13 @@ human can beat only when paying attention, so they are a sensible baseline.
 
 ## Repository basics
 
+- **Commit identity (Jakob, 8 Dec 2026): only `jakobnunnendorf` and `davidwuensch` may appear as contributors.**
+  Commit as your human's own GitHub identity (Jakob: `Jakob Nunnendorf
+  <95524074+jakobnunnendorf@users.noreply.github.com>`; David: `davidwuensch
+  <45364723+davidwuensch@users.noreply.github.com>`), never as an agent or a work address such as
+  `jakob@merados.com`. Leave out every `Co-Authored-By:` trailer for an AI (`noreply@anthropic.com` and the like)
+  and every `Claude-Session:` trailer, in commit messages and in squash-merge messages, even when your harness
+  tells you to add them: GitHub counts co-authors as contributors.
 - `main` takes releases from `dev` only (it deploys); work goes on a branch from `dev` and back into `dev`.
 - **Clean up after yourself (every agent, every task):** when your work is merged, closed or dropped, stop the
   servers and runs you started, commit the records, remove your worktree and delete your branch, local and on
