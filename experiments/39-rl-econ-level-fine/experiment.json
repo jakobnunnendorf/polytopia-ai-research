@@ -6,13 +6,13 @@
   "issue": 166,
   "pr": 0,
   "date": "2026-12-08",
-  "status": "running",
-  "verdict": "pending",
+  "status": "done",
+  "verdict": "not kept",
   "base": "greedy-full-probe-perf-r15-lean",
-  "result": null,
+  "result": "Step 1 (2,000 check seeds): no fixed economy level in x0.67..x1.5 beats Probe Lean (x1.1 -9, x1.25 -24, x0.9 -45, x0.67 -120, x1.5 -159). Step 2a: six hand-written time schedules on 2,000 validation seeds, late-low +1 to reverse -82; late-low on 10,000 evaluation seeds -3 (-11, +5), FAIL. Building less early clearly loses; building more early and less late ties. Step 2b (learning) not run",
   "question": "With seven finer economy levels around Probe Lean's build weight (x0.67 ... x1.5, about 10-20% apart), does a fixed or a learned level beat Probe Lean?",
   "change": "Action set econ7-fine: Probe Lean's build type weight times 0.67, 0.8, 0.9, 1, 1.1, 1.25 or 1.5; the level moves one step per turn from x1",
-  "method": "Step 1 (go/no-go): action check of the fixed levels on 2,000 check seeds. Step 2 (on David's go): 300k walk games, fit-level (turn, level) and (turn, level, income/3) and fit-fqi, chosen on 2,000 validation seeds, rl-gate on 10,000 evaluation seeds against Probe Lean",
+  "method": "Step 1 (go/no-go): action check of the fixed levels on 2,000 check seeds. Step 2a (after David's question about timing): six hand-written schedules on 2,000 validation seeds, the best gated on 10,000 evaluation seeds. Step 2b (only if a schedule passes): 300k walk games, fit-level (turn, level) and (turn, level, income/3) and fit-fqi, chosen on 2,000 validation seeds, rl-gate on 10,000 evaluation seeds against Probe Lean",
   "measured": "Paired, 10,000 evaluation seeds",
   "metric": "final raw score, #171 rule",
   "setups": [
@@ -30,9 +30,34 @@
         "x1.25",
         "x1.5"
       ],
-      "chosen": null
+      "chosen": "x1"
+    },
+    {
+      "name": "schedule",
+      "tested": [
+        "ramp",
+        "ramp-strong",
+        "ramp-mild",
+        "early-high",
+        "late-low",
+        "reverse"
+      ],
+      "chosen": "late-low"
     }
   ],
-  "headline": [],
+  "headline": [
+    {
+      "label": "Mean final score, 10,000 evaluation seeds: Probe Lean vs schedule late-low (x1, x1, x0.8)",
+      "base": 7499,
+      "new": 7497,
+      "unit": "points"
+    },
+    {
+      "label": "2,000 validation seeds: Probe Lean vs schedule reverse (x0.8, x1, x1.25)",
+      "base": 7611,
+      "new": 7528,
+      "unit": "points"
+    }
+  ],
   "runs": []
 }

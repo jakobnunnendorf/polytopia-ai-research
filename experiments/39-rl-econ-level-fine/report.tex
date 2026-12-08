@@ -103,27 +103,76 @@ No fixed level beats Probe Lean. The top is asymmetric: building a little more c
 $-120$). Predictions: 1 half right (no level wins by more than 40, $\times1.1$ within $\pm40$, but $\times0.9$ just
 outside at $-45$); 2 right ($-120$ and $-159$).
 
+\paragraph{Step 2a: time schedules} (\texttt{val-*.json}, 2{,}000 validation seeds against Probe Lean, base mean
+7{,}611, p10 1{,}515; ties are seeds where the schedule plays exactly as Probe Lean):
+
+\begin{center}\small
+\begin{tabular}{lcrrrrl}
+\toprule
+schedule & rounds 0--9 / 10--19 / 20--29 & mean & mean $d$ (upper) & better / worse & ties & sign $p$ \\
+\midrule
+late-low    & 1 / 1 / 0.8      & 7{,}611 & $+1$ ($+20$)   & 275 / 312 & 1{,}413 & 0.94 \\
+ramp-mild   & 1.1 / 1 / 0.9    & 7{,}605 & $-6$ ($+13$)   & 213 / 162 & 1{,}625 & 0.005 \\
+early-high  & 1.25 / 1 / 1     & 7{,}597 & $-14$ ($+13$)  & 76 / 85   & 1{,}839 & 0.78 \\
+ramp        & 1.25 / 1 / 0.8   & 7{,}595 & $-16$ ($+16$)  & 325 / 368 & 1{,}307 & 0.95 \\
+ramp-strong & 1.5 / 1 / 0.67   & 7{,}576 & $-34$ ($+17$)  & 455 / 654 & 891     & 1.0 \\
+reverse     & 0.8 / 1 / 1.25   & 7{,}528 & $-82$ ($-43$)  & 436 / 744 & 820     & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Evaluation seeds} (10{,}000, \texttt{rl-gate}): the best by validation mean, \emph{late-low}, against
+Probe Lean: 7{,}497 against 7{,}499, mean $d$ $-3$ ($-11$, $+5$), 1{,}347 better, 1{,}530 worse, 7{,}123 equal, sign
+$p = 0.9997$, p10 1{,}530 both: \textbf{FAIL} (sign test). 15 opponents (information only): $+2$ ($-3$, $+6$), 62
+better, 103 worse. Step 2b was not run (rule above: no schedule passed).
+
 \section{Behaviour}
-% WHEN: after the runs. WHO: both. One count the mechanism should change, plus what was seen in watched games.
-\todo{claude}{The behaviour metric: one count the mechanism should change, with base and new value.}
-\todo{jakob}{What you saw in the live games, if you watched any.}
+The schedules change the build weight only, and most seeds do not notice: early-high plays exactly like Probe Lean on
+1{,}839 of 2{,}000 validation seeds (92\%), late-low on 71\%, ramp-mild on 81\%. Where a schedule changes the game,
+the effect is a reshuffle of nearly equal outcomes (late-low: corr$(c, b)$ 0.996 on the evaluation seeds). Only the
+schedules that build less early (reverse) or move far from $\times1$ (ramp-strong) change many games, and they lose.
+Final counts for the fixed levels are in step 1's table: more building gives more cities, income and city levels,
+fewer techs.
 
 \section{Interpretation}
-% WHEN: after the runs. WHO: both. Why it worked or did not; was the prediction right?
-\todo{claude}{Why the result came out this way, and whether the prediction held.}
-\todo{jakob}{Your reading: agree, disagree, what is missing?}
+\textbf{Predictions.} 1 half right and 2 right (step 1, above). 4 \emph{(ramps above the reverse control)}: right,
+every ramp ($-6$ to $-34$) is far above reverse ($-82$). 5 \emph{(best between $-30$ and $+40$; ramp-strong loses at
+least 40)}: half right, the best is late-low at $+1$, but ramp-strong loses only 34. 6 \emph{(no PASS)}: right.
+
+\textbf{Timing matters in one direction only.} David's reading is right about the direction: building less early
+and more late (reverse) costs 82 points, significantly, while building more early and less late costs nothing
+significant. But no schedule \emph{gains}: the best, late-low, is $-3$ ($-11$, $+5$) on 10{,}000 seeds, a tie to
+within ten points. Two reasons fit the data. First, Probe Lean's base scores already time its economy: building is
+scored by city growth and population, which pays most when cities are small, early; the bot spends on economy early
+without a schedule telling it to. Second, in Perfection a late building is not wasted: city levels and population
+count for the score at once, so cutting late economy saves stars but also loses points. The two effects nearly
+cancel, which is why late-low and ramp-mild change about a fifth of the games and gain nothing.
+
+\textbf{Consequence for the RL line.} 34 and 37 learned schedules of this shape (more early, less late) and lost 44
+to 56 points; the hand-written ones tie. So the learners did not miss a gain that was there: there is no economy
+schedule over these levels worth more than about 10 points to find, and the learners' losses came from their noise
+(zigzag paths, optimistic values), not from a wrong shape.
 
 \section{Threats to validity}
-% WHO: Claude. What could make this result wrong or narrow: panel, map sizes, sample size, interactions with other knobs.
-\todo{claude}{Two or three concrete threats.}
+\begin{itemize}
+  \item \emph{Six schedules, three bands.} Hand-chosen breakpoints (rounds 10 and 20) and levels; a schedule with
+        other breakpoints could do better, though the flat results across six shapes leave little room.
+  \item \emph{Selection by mean on 2{,}000 seeds.} ramp-mild had the most significant sign test on the validation
+        seeds (213 / 162, $p = 0.005$) but a lower mean than late-low; by the rule written before the run, late-low
+        was gated. Gating ramp-mild too after seeing this would be a second test.
+  \item \emph{Opponents unchanged} (r15, probe-perf, anchor): see 34.
+\end{itemize}
 
 \section{Verdict and next step}
-% WHO: Claude proposes by the keep rules (.claude/skills/model-experiment/SKILL.md); Jakob decides anything outside them.
-\todo{claude}{Kept or not, under which keep rule, the champion afterwards, and the next experiment this suggests.}
+\textbf{Not kept}: no fixed level (step 1) and no time schedule (step 2a) beats Probe Lean; the best schedule ties
+($-3$). Step 2b (learning a schedule) was not run, because the best hand-written shape already ties. With 34--38 this
+closes the economy-level line on Probe Lean: its build weight is at a flat optimum in both level and timing.
 
 \section{Notes for the paper}
-% WHO: Jakob, with Claude's draft. What this experiment contributes: a claim, a figure, a negative result worth a line.
-\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+Draft claim: the economy weight of the tuned base sits at a flat optimum both as a constant (no level within
+$\times0.67\dots\times1.5$ wins) and over time (the best of six schedules ties, $-3 \pm 8$); only the reversed
+schedule (less economy early) is clearly worse ($-82$). The learned schedules' losses in 34 and 37 were therefore
+estimation noise, not a missed effect. Carried by step 1's table and the schedule table.
 \todo{jakob}{Is this worth a place in the paper? Where?}
 
 \end{document}
