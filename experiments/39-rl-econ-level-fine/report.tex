@@ -142,11 +142,11 @@ least 40)}: half right, the best is late-low at $+1$, but ramp-strong loses only
 \textbf{Timing matters in one direction only.} David's reading is right about the direction: building less early
 and more late (reverse) costs 82 points, significantly, while building more early and less late costs nothing
 significant. But no schedule \emph{gains}: the best, late-low, is $-3$ ($-11$, $+5$) on 10{,}000 seeds, a tie to
-within ten points. Two reasons fit the data. First, Probe Lean's base scores already time its economy: building is
+within ten points. Two explanations fit the data (neither tested here). First, Probe Lean's base scores already time its economy: building is
 scored by city growth and population, which pays most when cities are small, early; the bot spends on economy early
 without a schedule telling it to. Second, in Perfection a late building is not wasted: city levels and population
 count for the score at once, so cutting late economy saves stars but also loses points. The two effects nearly
-cancel, which is why late-low and ramp-mild change about a fifth of the games and gain nothing.
+cancel, which would explain why late-low and ramp-mild change a fifth to a third of the games and gain nothing.
 
 \textbf{Consequence for the RL line.} 34 and 37 learned schedules of this shape (more early, less late) and lost 44
 to 56 points; the hand-written ones tie. So the learners did not miss a gain that was there: there is no economy
