@@ -1,0 +1,91 @@
+% Experiment report. Fixed sections: see experiments/TEMPLATE/report.tex and experiments/README.md.
+% Build: npm run experiment:report -- 40-rl-state-patterns
+\documentclass{../polyexp}
+\begin{document}
+\input{generated}
+\ExpHeader
+
+\section{Question and hypothesis}
+\textbf{The idea (Jakob, 8 Dec 2026, messages to David, relayed in the project thread).} ``What if we first use
+unsupervised learning to look for patterns in the data, to build features? And what if we define the whole game
+state once and compress it with PCA, to get a latent space where a model rates game states as an admissible,
+consistent heuristic, and the agent uses predicted future progress plus actual progress? We could also filter all
+game states N moves before a win, see what they have in common, and use vector similarity to the typical winning
+state as reward or heuristic.'' Jakob chose a 4-hour analysis on existing data before the talk (8 Dec).
+
+\textbf{What can be tested in 4 hours.} The state the RL tools record per learner turn is the six integers of
+experiments 20--39 (turn, cities, income, units, city levels, techs) plus the score; the full map is not in it. So
+``the whole game state'' here is that state, and the question is whether unsupervised structure in it predicts
+the return better than 38's value. Admissibility is not tested: a regression estimates the mean return and cannot
+be guaranteed to bound it (see the plan document); the testable form of ``predicted plus actual progress'' is
+potential-based shaping with $\Phi = V$.
+
+\textbf{Prediction} (before any run of this experiment):
+\begin{enumerate}
+  \item \emph{The state is the limit, not the model}: a non-linear supervised model (gradient boosting on turn and
+        the five counts) reaches a held-out $R^2$ of the rest-of-game score at most 0.04 above 38's linear value
+        (0.516).
+  \item \emph{Clusters add little}: one-hot k-means clusters added to 38's linear value raise held-out $R^2$ by less
+        than 0.01 for every $k \in \{4, 8, 16, 32\}$.
+  \item \emph{One direction dominates}: within a turn, the first principal component of the standardised counts
+        explains at least 60\% of the variance (``a bigger empire on every count'').
+  \item \emph{Wins are predictable late, not early}: a logistic regression on the state at turn $30-N$ predicts a
+        win with held-out AUC $\ge 0.85$ at $N = 10$ and $\le 0.75$ at $N = 25$.
+  \item \emph{Similarity is a weaker heuristic}: cosine similarity to the mean pre-win state (standardised within
+        the turn) has an AUC at least 0.03 below the logistic regression at every $N$.
+\end{enumerate}
+\textbf{Against the prediction:} if clusters or similarity raise $R^2$ by 0.02 or more, the pattern carries
+information 38's value lacks, and potential-based shaping with that value gets one \texttt{rl-gate} run against
+Probe Lean.
+
+\section{Mechanism}
+No change to any agent. \texttt{analyse.py} in this folder reads the \texttt{rl-value collect} table: one row per
+learner turn (state, score) and one terminal row per game (final state, final score, won). The return of a row is
+final score $-$ score now. Games are split by seed: the first 90\% fitted, the last 10\% held out.
+\begin{itemize}
+  \item \emph{Baseline}: 38's value, one ridge regression per turn ($10^{-4}$) on its 11 features (1, the five counts
+        scaled, income$^2$, techs$^2$, cities$\cdot$income, income$\cdot$techs, units$\cdot$income).
+  \item \emph{Ceiling}: scikit-learn \texttt{HistGradientBoostingRegressor} on (turn, five counts).
+  \item \emph{Clusters}: k-means on the five counts standardised within each turn, fitted on the training games;
+        the one-hot cluster id is appended to the baseline's features.
+  \item \emph{PCA}: on the same standardised counts, per turn and pooled; plus PCA over whole trajectories (the 30
+        turns $\times$ five counts of complete games).
+  \item \emph{Before a win}: at turn $30-N$, $N \in \{5, 10, 15, 20, 25\}$: standardised mean difference of each
+        count between won and other games; held-out AUC of a logistic regression and of the cosine similarity to
+        the mean won state; the similarity as an extra feature of the baseline value.
+\end{itemize}
+
+\section{Setup}
+Data: 100{,}000 games of Probe Lean itself, training seeds $1\dots100{,}000$ (the first third of 38's seeds, same
+command and opponents), 4 threads. No evaluation seeds are used.
+\begin{verbatim}
+rl-value collect --model greedy-full-probe-perf-r15-lean --actions research5 --driver bot \
+   --games 100000 --seed-start 1 --out lean-bot-100k.tsv
+python3 -I analyse.py lean-bot-100k.tsv .
+\end{verbatim}
+\texttt{rl-value} is built from \texttt{rl/afterstate-value} (a6a90ed), the branch with 38's code; the analysis
+does not need 38's bot changes.
+
+\section{Results}
+\ExpResults
+
+\todo{claude}{Results after the run.}
+
+\section{Behaviour}
+Not applicable: no agent changes.
+
+\section{Interpretation}
+\todo{claude}{Why the result came out this way, and whether the prediction held.}
+\todo{jakob}{Your reading: agree, disagree, what is missing?}
+
+\section{Threats to validity}
+\todo{claude}{Two or three concrete threats.}
+
+\section{Verdict and next step}
+\todo{claude}{Kept or not, and the next experiment this suggests.}
+
+\section{Notes for the paper}
+\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+\todo{jakob}{Is this worth a place in the paper? Where?}
+
+\end{document}
