@@ -98,6 +98,11 @@ pub const ECON_RESEARCH25: ActionSet = ActionSet {
 /// The economy level with symmetric levels (experiment 34, David): for a base whose build factor is already cut
 /// (Probe Lean, r15 with build x0.25), x0.5, x0.75, x1, x1.33, x2; from x1, one step per turn.
 pub const ECON5_SYM: ActionSet = ActionSet { id: "econ5-sym", names: &SYM5_NAMES, boosted: &[&[13], &[13], &[13], &[13], &[13]], default: Some(2), scale: Some(&SYM5_SCALE), pair: None };
+/// Finer economy levels around Probe Lean's build weight (experiment 39, David, 8 Dec 2026): seven factors,
+/// about 10-20% apart (roughly geometric), x1 = the base bot bit for bit.
+const FINE7_NAMES: [&str; 7] = ["x0.67", "x0.8", "x0.9", "x1", "x1.1", "x1.25", "x1.5"];
+const FINE7_SCALE: [f64; 7] = [0.67, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5];
+pub const ECON7_FINE: ActionSet = ActionSet { id: "econ7-fine", names: &FINE7_NAMES, boosted: &[&[13], &[13], &[13], &[13], &[13], &[13], &[13]], default: Some(3), scale: Some(&FINE7_SCALE), pair: None };
 /// Symmetric economy and research levels together (experiment 36, David): econ5-sym times research5, index
 /// economy * 5 + research; from (x1, x1), each part one step per turn.
 pub const ECON_RESEARCH_SYM25: ActionSet = ActionSet {
@@ -114,7 +119,7 @@ pub const ECON_RESEARCH_SYM25: ActionSet = ActionSet {
     scale: None,
     pair: Some((&ECON5_SYM, &RESEARCH5)),
 };
-pub const ACTION_SETS: [&ActionSet; 9] = [&STRATEGIC5, &SPEND3, &SPEND4, &ECON5, &ARMY5, &RESEARCH5, &ECON_RESEARCH25, &ECON5_SYM, &ECON_RESEARCH_SYM25];
+pub const ACTION_SETS: [&ActionSet; 10] = [&STRATEGIC5, &SPEND3, &SPEND4, &ECON5, &ARMY5, &RESEARCH5, &ECON_RESEARCH25, &ECON5_SYM, &ECON_RESEARCH_SYM25, &ECON7_FINE];
 
 impl ActionSet {
     pub fn len(&self) -> usize {
@@ -610,6 +615,21 @@ mod tests {
         assert_eq!((a[4].ty[12], a[4].ty[2], a[4].ty[13]), (base.ty[12] * 2.0, base.ty[2] * 2.0, base.ty[13]));
         let r = RESEARCH5.weights(&base, 2.0);
         assert_eq!((r[0].ty[0], r[0].ty[12]), (base.ty[0] * 0.5, base.ty[12]));
+    }
+
+    #[test]
+    fn econ7_fine_scales_the_build_weight_and_keeps_x1_exact() {
+        let base = polycore::bot_full::default_full_weights();
+        let ws = ECON7_FINE.weights(&base, 1.0);
+        assert_eq!(ws.len(), 7);
+        assert_eq!(ws[3], base, "x1 is the base bot bit for bit");
+        for (i, w) in ws.iter().enumerate() {
+            assert_eq!(w.ty[13].to_bits(), (base.ty[13] * FINE7_SCALE[i]).to_bits());
+            assert_eq!(w.ty[0].to_bits(), base.ty[0].to_bits(), "research untouched");
+        }
+        assert_eq!(ECON7_FINE.step(6, 0), 5);
+        assert_eq!(ECON7_FINE.step(0, 6), 1);
+        assert_eq!(ECON7_FINE.step(6, ECON7_FINE.walk(6, 2)), 6, "the walk stays inside the set");
     }
 
     #[test]

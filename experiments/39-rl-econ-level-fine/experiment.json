@@ -1,0 +1,38 @@
+{
+  "n": 39,
+  "slug": "rl-econ-level-fine",
+  "title": "Finer economy levels on Probe Lean",
+  "kind": "method",
+  "issue": 166,
+  "pr": 0,
+  "date": "2026-12-08",
+  "status": "running",
+  "verdict": "pending",
+  "base": "greedy-full-probe-perf-r15-lean",
+  "result": null,
+  "question": "With seven finer economy levels around Probe Lean's build weight (x0.67 ... x1.5, about 10-20% apart), does a fixed or a learned level beat Probe Lean?",
+  "change": "Action set econ7-fine: Probe Lean's build type weight times 0.67, 0.8, 0.9, 1, 1.1, 1.25 or 1.5; the level moves one step per turn from x1",
+  "method": "Step 1 (go/no-go): action check of the fixed levels on 2,000 check seeds. Step 2 (on David's go): 300k walk games, fit-level (turn, level) and (turn, level, income/3) and fit-fqi, chosen on 2,000 validation seeds, rl-gate on 10,000 evaluation seeds against Probe Lean",
+  "measured": "Paired, 10,000 evaluation seeds",
+  "metric": "final raw score, #171 rule",
+  "setups": [
+    "Perfection, 16×16 continents, 4 players, Crazy, seat 0 Xin-Xi (human seat), learner base greedy-full-probe-perf-r15-lean; opponents greedy-full-probe-perf-r15, greedy-full-probe-perf, greedy-full-probe-perf (anchor), seats shuffled per seed (rl-gate defaults from 27 Nov)"
+  ],
+  "knobs": [
+    {
+      "name": "level",
+      "tested": [
+        "x0.67",
+        "x0.8",
+        "x0.9",
+        "x1",
+        "x1.1",
+        "x1.25",
+        "x1.5"
+      ],
+      "chosen": null
+    }
+  ],
+  "headline": [],
+  "runs": []
+}

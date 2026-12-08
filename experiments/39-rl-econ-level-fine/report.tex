@@ -1,0 +1,87 @@
+% Experiment report. Fixed sections: see experiments/39-rl-econ-level-fine/report.tex and experiments/README.md.
+% Build: npm run experiment:report -- 39-rl-econ-level-fine
+\documentclass{../polyexp}
+\begin{document}
+\input{generated}
+\ExpHeader
+
+\section{Question and hypothesis}
+\textbf{The idea (David, 8 Dec 2026, issue \#166).} ``I want to try out the same approach that we did before,
+adapting the economy weight of the best current bot \dots\ with more possible states.'' After discussing the grid,
+David chose finer control around the base: seven economy levels about 10--20\% apart, $\times0.67$ to $\times1.5$ of
+Probe Lean's build weight, instead of 34's five levels $\times0.5$ to $\times2$. In 34 every fixed level lost
+($\times0.75$ $-70$, $\times1.33$ $-87$), so if there is a better economy level, it lies closer to $\times1$ than
+34 could see.
+
+\textbf{Prediction} (before any run of this experiment):
+\begin{enumerate}
+  \item \emph{A flat top}: in the action check, $\times0.9$ and $\times1.1$ are within $\pm40$ of Probe Lean, and no
+        fixed level beats it by more than 40.
+  \item \emph{Steep edges}: $\times0.67$ and $\times1.5$ lose at least 100 each.
+  \item \emph{If step 2 is run}: neither the table nor the fitted-Q policy passes against Probe Lean; the fitted-Q
+        policy is at least as good as the table on the mean.
+\end{enumerate}
+\textbf{Against the prediction:} a fixed level near $\times1$ that beats Probe Lean by more than 40 on the check
+seeds would mean Probe Lean's build weight is not at its optimum; a learned policy that passes would mean finer
+steps let timing pay where 34's coarse steps could not.
+
+\section{Mechanism}
+As experiment 34, with the action set \texttt{econ7-fine} (\texttt{rl\_value::strategic}): the base bot's build
+factor (move type 13) times 0.67, 0.8, 0.9, 1, 1.1, 1.25 or 1.5 (roughly geometric, so each step changes the weight
+by a similar share). At $\times1$ the weights are Probe Lean's bit for bit (a test checks). The level starts at
+$\times1$ and moves one step per learner turn. Learners: value iteration over (turn, level) and (turn, level, income
+/ 3) (\texttt{fit-level}, as 34) and fitted Q-iteration over the full state (\texttt{fit-fqi}, as 37), on data from a
+random walk over the levels.
+
+\section{Setup}
+As experiments 34--37: learner base Probe Lean (\texttt{greedy-full-probe-perf-r15-lean}), opponents r15, probe-perf
+and the anchor probe-perf, shuffled per seed; Perfection, 16$\times$16 Continents, 4 players, Crazy, learner Xin-xi
+in the human seat. Seeds: training $1\dots300{,}000$, action check $600{,}000{,}000\dots$ (2{,}000), validation
+$700{,}000{,}000\dots$ (2{,}000), evaluation $10^9\dots$ (10{,}000).
+
+\emph{Two steps.} Step 1 is the action check (each fixed level held all game, about 3 minutes). It decides whether
+step 2 (300k walk games, the fits, validation and gates, about an hour) is worth running: if no fixed level beats
+Probe Lean, a learned schedule over the same levels is unlikely to (34: no fixed level won, the policies lost
+$-46$ and $-56$). The result of step 1 goes to David, who decides on step 2.
+
+Commands (from \texttt{engine/}):
+\begin{verbatim}
+B=./target/release/rl-value; R=target/rl-value; E=../experiments/39-rl-econ-level-fine; A=econ7-fine
+L="--model greedy-full-probe-perf-r15-lean"
+$B check $L --actions $A --games 2000 --seed-start 600000000 --out $E/check.json
+# step 2, on David's go:
+$B collect $L --actions $A --driver walk --games 300000 --seed-start 1 --out $R/$A-lean-walk.tsv
+$B fit-level --train $R/$A-lean-walk.tsv --income-bucket 0|3 --min-count 20,100,500 --out $R/level-$A-lean
+$B fit-fqi --train $R/$A-lean-walk.tsv --min-count 100,1000 --out $R/fqi-$A-lean
+\end{verbatim}
+
+\section{Results}
+% WHEN: after the runs. The tables and plots below are generated from the measured data; add two to four sentences that read them.
+\ExpResults
+
+\todo{claude}{Read the tables: the best point, the size of the effect against the noise (about $\pm$1.2 points on a 6-model mean), the head-to-head.}
+
+\section{Behaviour}
+% WHEN: after the runs. WHO: both. One count the mechanism should change, plus what was seen in watched games.
+\todo{claude}{The behaviour metric: one count the mechanism should change, with base and new value.}
+\todo{jakob}{What you saw in the live games, if you watched any.}
+
+\section{Interpretation}
+% WHEN: after the runs. WHO: both. Why it worked or did not; was the prediction right?
+\todo{claude}{Why the result came out this way, and whether the prediction held.}
+\todo{jakob}{Your reading: agree, disagree, what is missing?}
+
+\section{Threats to validity}
+% WHO: Claude. What could make this result wrong or narrow: panel, map sizes, sample size, interactions with other knobs.
+\todo{claude}{Two or three concrete threats.}
+
+\section{Verdict and next step}
+% WHO: Claude proposes by the keep rules (.claude/skills/model-experiment/SKILL.md); Jakob decides anything outside them.
+\todo{claude}{Kept or not, under which keep rule, the champion afterwards, and the next experiment this suggests.}
+
+\section{Notes for the paper}
+% WHO: Jakob, with Claude's draft. What this experiment contributes: a claim, a figure, a negative result worth a line.
+\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+\todo{jakob}{Is this worth a place in the paper? Where?}
+
+\end{document}
