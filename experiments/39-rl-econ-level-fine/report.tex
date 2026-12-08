@@ -25,6 +25,25 @@ Probe Lean's build weight, instead of 34's five levels $\times0.5$ to $\times2$.
 seeds would mean Probe Lean's build weight is not at its optimum; a learned policy that passes would mean finer
 steps let timing pay where 34's coarse steps could not.
 
+\textbf{Step 2a: hand-written time schedules} (added 8 Dec 2026 after step 1, before any run of them). David: ``But
+the spendings on economy should be more or less important throughout the 30 rounds right?'' A building pays back once
+per remaining round, so economy should be worth more early than late; step 1 held each level all game and cannot see
+that. Six fixed schedules (\texttt{make-schedules.py}; target level per round band 0--9 / 10--19 / 20--29, one step
+per turn from $\times1$): \emph{ramp} 1.25 / 1 / 0.8, \emph{ramp-strong} 1.5 / 1 / 0.67, \emph{ramp-mild} 1.1 / 1 /
+0.9, \emph{early-high} 1.25 / 1 / 1, \emph{late-low} 1 / 1 / 0.8, and the control \emph{reverse} 0.8 / 1 / 1.25. Each
+is played on the 2{,}000 validation seeds; the best by mean is gated once on the 10{,}000 evaluation seeds.
+
+\textbf{Prediction for step 2a:}
+\begin{enumerate}
+  \setcounter{enumi}{3}
+  \item \emph{Ramps beat the control}: ramp, ramp-mild and early-high each score above reverse on the validation
+        seeds.
+  \item \emph{No large gain}: the best schedule is between $-30$ and $+40$ against Probe Lean on the validation seeds,
+        and ramp-strong loses at least 40 (its end levels lose 120 and 159 when held all game).
+  \item \emph{No PASS} for the best schedule on the evaluation seeds.
+\end{enumerate}
+Step 2b (walk data, value iteration, fitted Q) runs only if a schedule passes, or on David's go.
+
 \section{Mechanism}
 As experiment 34, with the action set \texttt{econ7-fine} (\texttt{rl\_value::strategic}): the base bot's build
 factor (move type 13) times 0.67, 0.8, 0.9, 1, 1.1, 1.25 or 1.5 (roughly geometric, so each step changes the weight
