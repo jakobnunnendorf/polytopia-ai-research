@@ -69,23 +69,104 @@ does not need 38's bot changes.
 \section{Results}
 \ExpResults
 
-\todo{claude}{Results after the run.}
+All numbers are copied from \texttt{results.json} in this folder (8 Dec 2026). Data: 100{,}000 games, 2{,}744{,}634
+learner turns, 1{,}338\,s on 4 threads; seat 0 won 3.37\% of the games, mean final score 7{,}482, 72.2\% of the games
+reach turn 30. Held out: the last 10{,}000 games.
+
+\paragraph{Return prediction} (pooled held-out $R^2$ of the rest-of-game score):
+\begin{center}\small
+\begin{tabular}{lr}
+\toprule
+predictor & held-out $R^2$ \\
+\midrule
+38's value (per-turn ridge, 11 features) & 0.526 \\
+\quad + k-means clusters, $k = 4 / 8 / 16 / 32$ & 0.528 / 0.528 / 0.530 / 0.531 \\
+\quad + first two principal components & 0.527 \\
+\quad + cosine similarity to the won centroid of the turn & 0.526 \\
+gradient boosting on (turn, five counts), the ceiling & 0.545 \\
+\bottomrule
+\end{tabular}
+\end{center}
+(38 reported 0.516 on 300{,}000 games; this baseline is refitted here on 100{,}000.)
+
+\paragraph{PCA.} Within a turn, PC1 explains 69\% (turn 5) to 76\% (turn 20) of the standardised counts; pooled 67\%,
+PC2 21\%, the rest 12\%. PC1 is ``a bigger empire'': cities 0.45, income 0.53, units 0.49, levels 0.53, techs 0.06.
+PC2 is almost only techs (0.98). Over whole games (72{,}195 complete games, 30 turns $\times$ five counts), PC1
+explains 39\%, PC2 17\%; PC1 correlates 0.66 with the final score (\texttt{fig-trajectory-pca.png}).
+
+\paragraph{Before a win} (turn $30-N$; 3{,}027 won training games, 342 won held-out games; AUC on held-out games):
+\begin{center}\small
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$N$ & turn & cities & income & units & levels & techs & AUC logistic & AUC cosine \\
+\midrule
+25 & 5  & 0.18 & 0.50 & 0.37 & 0.47 & $-0.01$ & 0.685 & 0.674 \\
+20 & 10 & 0.49 & 0.68 & 0.62 & 0.70 & 0.25 & 0.725 & 0.705 \\
+15 & 15 & 0.73 & 0.87 & 0.81 & 0.89 & 0.26 & 0.763 & 0.728 \\
+10 & 20 & 0.91 & 0.99 & 0.98 & 1.02 & 0.33 & 0.797 & 0.753 \\
+5  & 25 & 1.08 & 1.17 & 1.18 & 1.21 & 0.32 & 0.824 & 0.795 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The five count columns are the standardised difference won minus the rest (\texttt{fig-before-win.png}). 38's value
+plus the current score, used as a win score, reaches AUC 0.678 / 0.684 / 0.748 / 0.798 / 0.839 at the same turns.
 
 \section{Behaviour}
 Not applicable: no agent changes.
 
 \section{Interpretation}
-\todo{claude}{Why the result came out this way, and whether the prediction held.}
+\textbf{Prediction 1 (ceiling at most +0.04): right.} Gradient boosting on the same numbers reaches 0.545, only
++0.019 over the linear value. Whatever model is put on these six integers, about 45\% of the variance of the return
+stays unexplained: it lies in what the state does not record (map, opponents, fog), not in a missing non-linearity.
+\textbf{Prediction 2 (clusters add less than 0.01): right}: +0.001 to +0.005, growing with $k$, i.e.\ the clusters
+act as a coarse non-linear basis, a weaker form of the boosting ceiling. They find no pattern the value lacks.
+\textbf{Prediction 3 (PC1 at least 60\%): right.} The state is nearly one-dimensional: ``how big is the empire'',
+with techs as a separate second axis. PCA therefore compresses nothing a linear value does not already use; adding
+PC1 and PC2 leaves $R^2$ unchanged (a rotation of features the value already has).
+\textbf{Prediction 4 (AUC $\ge 0.85$ at $N = 10$, $\le 0.75$ at $N = 25$): half right.} Late wins are less predictable
+than expected (0.797 at turn 20, 0.824 at turn 25): with three Crazy opponents, whether seat 0 wins depends on how
+the opponents do, which this state does not see. Early, 0.685 at turn 5, as predicted.
+\textbf{Prediction 5 (cosine at least 0.03 below logistic at every $N$): wrong in its strict form}: 0.035--0.044 below
+at turns 15--20, but only 0.011--0.029 at turns 5, 10 and 25. Because the state is nearly one-dimensional, the won
+centroid points along PC1, and cosine similarity to it is close to ``how big is the empire'', which is most of what
+the logistic regression uses too. It is a slightly worse, scale-free version of the value, and as a value feature
+it adds nothing (+0.0003).
+
+\textbf{What won games have in common} is more of everything on the PC1 axis, the gap growing from about 0.5
+standard deviations at turn 5 to 1.2 at turn 25. Income and city levels separate first (turn 5), cities later;
+techs barely separate at any turn (0.3). The trajectory plot shows wins spread over the middle and right of PC1, not
+only at the extreme: a large empire makes a win likely but does not decide it.
+
+\textbf{For Jakob's ideas.} (1) Unsupervised features: on this state, no, because the ceiling is close; on a richer
+state they may, but the test is the same (held-out $R^2$). (2) PCA latent space: the state is already nearly a
+one-dimensional latent; the open question is a richer state (the map planes of \texttt{observe()}), not the
+compression. (3) Similarity to pre-win states: as a heuristic it is a slightly worse value function; as a reward it
+would push the bot to grow on every count at once, which is what 38's value already rewarded, and 38 lost because
+those slopes are confounded.
 \todo{jakob}{Your reading: agree, disagree, what is missing?}
 
 \section{Threats to validity}
-\todo{claude}{Two or three concrete threats.}
+\begin{itemize}
+  \item \emph{The state is the abstract six integers}, not the map. A richer state (unit positions, terrain,
+        opponents' counts) could carry patterns this analysis cannot see; the result says only that these six
+        numbers are exhausted.
+  \item \emph{One policy}: the games are Probe Lean's own. Patterns of a different policy's states, or of the random
+        walk data of 34--36, may differ.
+  \item \emph{Wins are rare} (342 held-out won games), so each AUC has a standard error of about 0.01--0.015;
+        differences below 0.03 between AUCs are within noise.
+\end{itemize}
 
 \section{Verdict and next step}
-\todo{claude}{Kept or not, and the next experiment this suggests.}
+\textbf{Not kept} (analysis only, no agent): no pattern raised held-out $R^2$ by 0.02 or more, so the planned
+\texttt{rl-gate} run of potential-based shaping was not started. Champion unchanged (Probe Lean).
+Next step, if any: the same held-out $R^2$ test on a richer state, e.g.\ adding the opponents' counts or map
+features from \texttt{observe()}, because the ceiling on the current state is only +0.02.
 
 \section{Notes for the paper}
-\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
+Draft claim: ``The learner state of experiments 20--39 is nearly one-dimensional (PC1 explains about 70\% of it),
+and even a non-linear model explains only 55\% of the return; unsupervised features, PCA and similarity to won
+states add at most 0.005. The limit of value learning here is what the state records, not the function class.''
+Figures: \texttt{fig-trajectory-pca.png} and \texttt{fig-before-win.png}; the $R^2$ table.
 \todo{jakob}{Is this worth a place in the paper? Where?}
 
 \end{document}

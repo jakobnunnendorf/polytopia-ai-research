@@ -6,10 +6,10 @@
   "issue": 166,
   "pr": 0,
   "date": "2026-12-08",
-  "status": "running",
-  "verdict": "pending",
+  "status": "done",
+  "verdict": "not kept",
   "base": "greedy-full-probe-perf-r15-lean",
-  "result": null,
+  "result": "Analysis on 100k Probe Lean games: held-out R^2 of the return 0.526 (38's value); + k-means clusters 0.528-0.531, + PC1/PC2 0.527, + similarity to won states 0.526; gradient-boosting ceiling 0.545. PC1 ('bigger empire') explains ~70% of the state within a turn. Win AUC at turn 5/15/25: 0.685/0.763/0.824 (logistic), cosine to won centroid 0.011-0.044 lower. No pattern adds information; the limit is the state, not the model. Gate not run.",
   "question": "Do unsupervised patterns in the learner state (k-means clusters, PCA directions, similarity to states shortly before a win) carry information about the rest-of-game score that experiment 38's per-turn linear value lacks?",
   "change": "Analysis only, no new agent: clusters, principal components and similarity to the typical pre-win state are computed on Probe Lean's own games and compared with 38's value function as predictors of the return and of a win.",
   "method": "100,000 games of Probe Lean itself (training seeds 1..100,000, rl-value collect --driver bot, as in 38); last 10% of the games held out; held-out R^2 of the rest-of-game score and AUC of a win",
@@ -19,8 +19,30 @@
     "Perfection, 16×16 continents, 4 players, Crazy, seat 0 Xin-Xi (human seat), learner greedy-full-probe-perf-r15-lean; opponents greedy-full-probe-perf-r15, greedy-full-probe-perf, greedy-full-probe-perf (anchor), seats shuffled per seed"
   ],
   "knobs": [
-    { "name": "k (k-means clusters)", "tested": [4, 8, 16, 32], "chosen": null }
+    {
+      "name": "k (k-means clusters)",
+      "tested": [
+        4,
+        8,
+        16,
+        32
+      ],
+      "chosen": null
+    }
   ],
-  "headline": [],
+  "headline": [
+    {
+      "label": "Held-out R^2 of the return: 38's value vs + k-means (k=32)",
+      "base": 0.526,
+      "new": 0.531,
+      "unit": "R^2"
+    },
+    {
+      "label": "Held-out R^2: 38's value vs gradient-boosting ceiling",
+      "base": 0.526,
+      "new": 0.545,
+      "unit": "R^2"
+    }
+  ],
   "runs": []
 }

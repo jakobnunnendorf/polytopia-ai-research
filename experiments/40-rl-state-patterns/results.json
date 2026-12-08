@@ -1,0 +1,138 @@
+{
+  "games": 100000,
+  "rows": 2744634,
+  "heldOutGames": 10000,
+  "winRate": 0.03369,
+  "meanFinal": 7481.634,
+  "completeGames": 0.72195,
+  "r2_v38": 0.5262065557551681,
+  "r2_gbm": 0.5450619402607924,
+  "kmeans": {
+    "4": 0.5276515857464438,
+    "8": 0.5284041742064718,
+    "16": 0.5295578510263446,
+    "32": 0.5310288073491146
+  },
+  "pca_pooled_evr": [
+    0.6727,
+    0.2077,
+    0.0625,
+    0.0498,
+    0.0073
+  ],
+  "pca_pooled_pc1": {
+    "cities": 0.449,
+    "income": 0.525,
+    "units": 0.488,
+    "levels": 0.53,
+    "techs": 0.064
+  },
+  "pca_pooled_pc2": {
+    "cities": -0.187,
+    "income": 0.033,
+    "units": -0.004,
+    "levels": 0.011,
+    "techs": 0.982
+  },
+  "pca_turn_pc1_evr": {
+    "5": 0.689,
+    "10": 0.6873,
+    "15": 0.7342,
+    "20": 0.755,
+    "25": 0.7504,
+    "29": 0.7452
+  },
+  "r2_v38_plus_pc12": 0.5266715868787712,
+  "traj_games": 72195,
+  "traj_evr": [
+    0.391,
+    0.172,
+    0.0742,
+    0.0602,
+    0.0322,
+    0.0255,
+    0.0178,
+    0.0156,
+    0.0141,
+    0.0127
+  ],
+  "traj_pc1_corr_final": 0.661304450941649,
+  "before_win": {
+    "5": {
+      "turn": 25,
+      "wonTrain": 3026,
+      "wonHeldOut": 342,
+      "stdDiff": {
+        "cities": 1.082,
+        "income": 1.167,
+        "units": 1.177,
+        "levels": 1.207,
+        "techs": 0.322
+      },
+      "aucLogistic": 0.8241,
+      "aucCosine": 0.7948,
+      "aucValuePlusScore": 0.8388
+    },
+    "10": {
+      "turn": 20,
+      "wonTrain": 3027,
+      "wonHeldOut": 342,
+      "stdDiff": {
+        "cities": 0.907,
+        "income": 0.991,
+        "units": 0.981,
+        "levels": 1.022,
+        "techs": 0.326
+      },
+      "aucLogistic": 0.7967,
+      "aucCosine": 0.7534,
+      "aucValuePlusScore": 0.7983
+    },
+    "15": {
+      "turn": 15,
+      "wonTrain": 3027,
+      "wonHeldOut": 342,
+      "stdDiff": {
+        "cities": 0.733,
+        "income": 0.871,
+        "units": 0.805,
+        "levels": 0.893,
+        "techs": 0.259
+      },
+      "aucLogistic": 0.7627,
+      "aucCosine": 0.7277,
+      "aucValuePlusScore": 0.7476
+    },
+    "20": {
+      "turn": 10,
+      "wonTrain": 3027,
+      "wonHeldOut": 342,
+      "stdDiff": {
+        "cities": 0.492,
+        "income": 0.684,
+        "units": 0.616,
+        "levels": 0.696,
+        "techs": 0.248
+      },
+      "aucLogistic": 0.725,
+      "aucCosine": 0.7047,
+      "aucValuePlusScore": 0.684
+    },
+    "25": {
+      "turn": 5,
+      "wonTrain": 3027,
+      "wonHeldOut": 342,
+      "stdDiff": {
+        "cities": 0.179,
+        "income": 0.499,
+        "units": 0.37,
+        "levels": 0.473,
+        "techs": -0.009
+      },
+      "aucLogistic": 0.6848,
+      "aucCosine": 0.6735,
+      "aucValuePlusScore": 0.6781
+    }
+  },
+  "r2_v38_plus_cos": 0.5264970904350643
+}
