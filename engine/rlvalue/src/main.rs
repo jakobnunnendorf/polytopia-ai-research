@@ -96,9 +96,9 @@ pub(crate) struct Setup {
     /// the action set (--actions, default strategic5)
     pub actions: &'static sg::ActionSet,
     /// the learner's weights under each action of the set
-    pub learner: Vec<FullWeights>,
-    /// the base bot's weights (what the set's default None plays)
-    pub base: FullWeights,
+    pub learner: Vec<sg::BotWeights>,
+    /// the base bot's weights (what the set's default None plays): greedy-full or the simple greedy bot
+    pub base: sg::BotWeights,
     /// the opponent list (rl-gate's default: champions registry entries 0 and 1, then the anchor); seat i (1..)
     /// plays opps[seat_assignment(seed, opps.len(), players - 1)[i - 1]]
     pub opps: Vec<FullWeights>,
@@ -151,7 +151,7 @@ pub(crate) fn setup(m: &HashMap<String, String>) -> R<(Setup, String, String)> {
         None => default_opponents()?,
     };
     let opp = opp_ids.join(",");
-    let base = model_weights(&model)?;
+    let base = sg::model_bot(&model)?;
     let actions = sg::ActionSet::by_id(m.get("actions").map(|x| x.as_str()))?;
     let su = Setup {
         players: get(m, "players", 4)?,

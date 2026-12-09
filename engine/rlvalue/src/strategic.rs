@@ -12,8 +12,10 @@
 //! (`FeatureMask`; dropped features are 0 in the table). A state without an entry plays the action set's default:
 //! action 0 for strategic5, the base bot unchanged for spend3.
 use polycore::actions::apply_action;
+use polycore::bot::{bot_step, GreedyWeights};
 use polycore::bot_full::full_bot_step;
 pub use polycore::bot_full::{full_weights, FullWeights};
+use polycore::types::{Action, GameState};
 use polycore::state::{self as st, NewGameOptions};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -131,7 +133,7 @@ impl ActionSet {
         ACTION_SETS.iter().copied().find(|a| a.id == id).ok_or(format!("unknown action set {id:?} (one of {})", ACTION_SETS.map(|a| a.id).join(", ")))
     }
     /// The base weights under each action of the set.
-    pub fn weights(&self, base: &FullWeights, boost: f64) -> Vec<FullWeights> {
+    pub fn weights<W: TypeScale>(&self, base: &W, boost: f64) -> Vec<W> {
         if let Some((a, b)) = self.pair {
             let wa = a.weights(base, boost);
             let nb = b.len();
@@ -140,7 +142,7 @@ impl ActionSet {
                     let mut w = wa[i / nb].clone();
                     let f = b.scale.map_or(boost, |s| s[i % nb]);
                     for &t in b.boosted[i % nb] {
-                        w.ty[t] *= f;
+                        w.scale_type(t, f);
                     }
                     w
                 })
@@ -153,7 +155,7 @@ impl ActionSet {
                 let f = self.scale.map_or(boost, |s| s[i]);
                 let mut w = base.clone();
                 for &t in *types {
-                    w.ty[t] *= f;
+                    w.scale_type(t, f);
                 }
                 w
             })
@@ -186,6 +188,71 @@ impl ActionSet {
             (Some((a, b)), _) => [a.factors(level / b.len()), b.factors(level % b.len())].concat(),
             (None, Some(s)) => vec![s[level]],
             (None, None) => vec![],
+        }
+    }
+}
+
+/// Weights an action set can scale: by move type, an index into bot_full::FULL_ACTION_TYPES.
+pub trait TypeScale: Clone {
+    fn scale_type(&mut self, t: usize, f: f64);
+}
+
+/// greedy-full: the type factor (`ty`), a multiplier on every positive score of that move type.
+impl TypeScale for FullWeights {
+    fn scale_type(&mut self, t: usize, f: f64) {
+        self.ty[t] *= f;
+    }
+}
+
+/// The learner seat's bot: greedy-full (experiments 15 to 39) or the simple greedy bot of 20 weights (`kind:
+/// "greedy"`, bot.rs; experiment 41).
+#[derive(Clone, Debug, PartialEq)]
+pub enum BotWeights {
+    Full(FullWeights),
+    Greedy(GreedyWeights),
+}
+
+impl BotWeights {
+    /// the bot's next move, as polyapi `playGames` plays a "full" or a "greedy" policy
+    pub fn step(&self, s: &GameState) -> Action {
+        match self {
+            BotWeights::Full(w) => full_bot_step(s, w),
+            BotWeights::Greedy(w) => bot_step(s, w),
+        }
+    }
+    /// the greedy-full weights; panics for the simple bot (for tests and greedy-full-only code)
+    pub fn full(&self) -> &FullWeights {
+        match self {
+            BotWeights::Full(w) => w,
+            BotWeights::Greedy(_) => panic!("not a greedy-full bot"),
+        }
+    }
+}
+
+/// The simple bot has no type factors; a move type is scaled through the weights that score it (bot.rs
+/// `score_with`): research -> research; attack -> kill, hit; capture; examine; train; build -> growBase,
+/// growPerPop, otherBuild (the economy buildings; a population building scores growBase + growPerPop * pop -
+/// cost, so the cost is not scaled). Only the types the action sets boost are mapped.
+impl TypeScale for BotWeights {
+    fn scale_type(&mut self, t: usize, f: f64) {
+        match self {
+            BotWeights::Full(w) => w.scale_type(t, f),
+            BotWeights::Greedy(w) => match t {
+                0 => w.research *= f,
+                2 => {
+                    w.kill *= f;
+                    w.hit *= f;
+                }
+                3 => w.capture *= f,
+                5 => w.examine *= f,
+                12 => w.train *= f,
+                13 => {
+                    w.grow_base *= f;
+                    w.grow_per_pop *= f;
+                    w.other_build *= f;
+                }
+                _ => panic!("move type {t} has no simple-bot weight to scale"),
+            },
         }
     }
 }
@@ -265,8 +332,8 @@ pub fn resolve(path: &str) -> PathBuf {
     }
 }
 
-/// greedy-full weights of a model id under models/, a model folder or a model.json path
-pub fn model_weights(id: &str) -> R<FullWeights> {
+/// The model.json of a model id under models/, a model folder or a model.json path.
+fn model_json(id: &str) -> R<(PathBuf, Value)> {
     let p = Path::new(id);
     let f = if p.is_file() {
         p.to_path_buf()
@@ -277,10 +344,34 @@ pub fn model_weights(id: &str) -> R<FullWeights> {
     };
     let text = std::fs::read_to_string(&f).map_err(|e| format!("{}: {e}", f.display()))?;
     let v: Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", f.display()))?;
+    Ok((f, v))
+}
+
+/// greedy-full weights of a model id under models/, a model folder or a model.json path
+pub fn model_weights(id: &str) -> R<FullWeights> {
+    let (f, v) = model_json(id)?;
     if v["kind"].as_str() != Some("greedy-full") {
         return Err(format!("{}: only greedy-full models are supported", f.display()));
     }
     full_weights(&v["full"])
+}
+
+/// The learner's bot of a model: greedy-full, or the simple greedy bot (its `weights` as polyapi reads them;
+/// greedy-v1 stores `{}`, the default weights, as rl-gate's `bot_policy`).
+pub fn model_bot(id: &str) -> R<BotWeights> {
+    let (f, v) = model_json(id)?;
+    match v["kind"].as_str() {
+        Some("greedy-full") => Ok(BotWeights::Full(full_weights(&v["full"])?)),
+        Some("greedy") => {
+            let w = &v["weights"];
+            if w.is_null() || w.as_object().map_or(false, |o| o.is_empty()) {
+                Ok(BotWeights::Greedy(GreedyWeights::default_weights()))
+            } else {
+                Ok(BotWeights::Greedy(GreedyWeights::from_json(w).map_err(|e| format!("{}: {e}", f.display()))?))
+            }
+        }
+        k => Err(format!("{}: model kind {k:?}: only greedy-full and greedy models can be the learner's bot", f.display())),
+    }
 }
 
 /// A policy file: an optional `# {json}` header line (fit-vi writes the base model and the boost there), a column
@@ -403,9 +494,9 @@ pub struct StrategicPolicy {
     pub actions: &'static ActionSet,
     pub features: FeatureMask,
     /// the base bot's weights (what the set's default None plays)
-    pub base: FullWeights,
+    pub base: BotWeights,
     /// the base weights under each action of the set
-    pub weights: Vec<FullWeights>,
+    pub weights: Vec<BotWeights>,
     /// a level policy: the income bucket of its key (`level_key`); None for a policy keyed on the features
     pub level: Option<i32>,
     /// a fitted-Q level policy (a .json policy file, experiment 37): it picks the level, the table is empty
@@ -430,7 +521,7 @@ impl StrategicPolicy {
         if let Some((_, a)) = table.iter().find(|(_, a)| **a as usize >= actions.len()) {
             return Err(format!("{path}: action {a} out of range for {} (0..{})", actions.id, actions.len() - 1));
         }
-        let base = model_weights(model)?;
+        let base = model_bot(model)?;
         let weights = actions.weights(&base, boost);
         Ok(StrategicPolicy { path: path.to_string(), model: model.to_string(), boost, table, actions, features, base, weights, level: None, fqi: None })
     }
@@ -493,7 +584,7 @@ pub struct Outcome {
     pub winner: Option<i32>,
 }
 
-pub fn play_game(opts: &Value, learner: &[FullWeights], base: &FullWeights, pick: &mut dyn FnMut(&State) -> Option<usize>, opps: &[&FullWeights], max_turn: i32, max_moves: i64) -> R<Outcome> {
+pub fn play_game(opts: &Value, learner: &[BotWeights], base: &BotWeights, pick: &mut dyn FnMut(&State) -> Option<usize>, opps: &[&FullWeights], max_turn: i32, max_moves: i64) -> R<Outcome> {
     const LEARNER: i32 = 0;
     let mut s = st::create_game(&NewGameOptions::from_json(opts)?)?;
     if opps.len() + 1 != s.players.len() {
@@ -513,8 +604,7 @@ pub fn play_game(opts: &Value, learner: &[FullWeights], base: &FullWeights, pick
             rows.push([f[0], f[1], f[2], f[3], f[4], f[5], st::score_of(&s, LEARNER), 0, act.map_or(-1, |a| a as i32)]);
         }
         last = (s.turn, s.current);
-        let w = if s.current == LEARNER { act.map_or(base, |a| &learner[a]) } else { opps[s.current as usize - 1] };
-        let a = full_bot_step(&s, w);
+        let a = if s.current == LEARNER { act.map_or(base, |a| &learner[a]).step(&s) } else { full_bot_step(&s, opps[s.current as usize - 1]) };
         apply_action(&mut s, &a)?;
         moves += 1;
     }
@@ -547,7 +637,7 @@ mod tests {
         assert_eq!(p.action(&[3, 1, 4, 2, 2, 4]), Some(0)); // unknown state: strategic5's default, the bot
         assert_eq!((p.actions.id, p.features), ("strategic5", FeatureMask::ALL), "missing fields: the old defaults");
         assert_eq!(p.weights.len(), NA);
-        assert_eq!(p.weights[4].ty[0], 2.0 * p.weights[0].ty[0]);
+        assert_eq!(p.weights[4].full().ty[0], 2.0 * p.weights[0].full().ty[0]);
         std::fs::write(&f, "turn\tcities\tincome\tunits\tlevels\ttechs\taction\n3\t1\t4\t2\t2\t3\t4\n").unwrap();
         assert!(StrategicPolicy::load(f.to_str().unwrap()).unwrap_err().contains("no base model"));
         std::fs::write(&f, "# {\"model\": \"greedy-full-probe-perf\", \"boost\": 2}\n3\t1\t4\t2\t2\t3\t9\n").unwrap();
@@ -563,9 +653,9 @@ mod tests {
         assert_eq!(p.action(&[17, 1, 4, 2, 9, 3]), Some(2), "turn and levels are ignored");
         assert_eq!(p.action(&[17, 1, 4, 2, 9, 4]), None, "unknown: the base bot");
         assert_eq!(p.weights.len(), 3);
-        assert_eq!(p.weights[2].ty[0], 2.0 * p.base.ty[0]);
-        assert_eq!(p.weights[1].ty[12], 2.0 * p.base.ty[12]);
-        assert_eq!(p.weights[0].ty[13], 2.0 * p.base.ty[13]);
+        assert_eq!(p.weights[2].full().ty[0], 2.0 * p.base.full().ty[0]);
+        assert_eq!(p.weights[1].full().ty[12], 2.0 * p.base.full().ty[12]);
+        assert_eq!(p.weights[0].full().ty[13], 2.0 * p.base.full().ty[13]);
         std::fs::write(&f, "# {\"model\": \"greedy-full-probe-perf\", \"boost\": 2, \"actions\": \"spend3\"}\n0\t1\t4\t2\t0\t3\t3\n").unwrap();
         assert!(StrategicPolicy::load(f.to_str().unwrap()).unwrap_err().contains("out of range for spend3"));
         assert!(FeatureMask::from_names(&["cities", "gold"]).is_err());
@@ -615,6 +705,23 @@ mod tests {
         assert_eq!((a[4].ty[12], a[4].ty[2], a[4].ty[13]), (base.ty[12] * 2.0, base.ty[2] * 2.0, base.ty[13]));
         let r = RESEARCH5.weights(&base, 2.0);
         assert_eq!((r[0].ty[0], r[0].ty[12]), (base.ty[0] * 0.5, base.ty[12]));
+    }
+
+    #[test]
+    fn simple_greedy_bot_levels_scale_its_build_weights() {
+        // experiment 41: the simple bot (kind "greedy") as the learner's bot
+        let base = model_bot("greedy-hill-v4").unwrap();
+        let BotWeights::Greedy(g) = &base else { panic!("greedy-hill-v4 is a simple greedy model") };
+        let w = ECON5_SYM.weights(&base, 1.0);
+        assert_eq!(w[2], base, "x1 is the base bot bit for bit");
+        let BotWeights::Greedy(h) = &w[4] else { unreachable!() };
+        assert_eq!((h.grow_base, h.grow_per_pop, h.other_build), (g.grow_base * 2.0, g.grow_per_pop * 2.0, g.other_build * 2.0));
+        assert_eq!((h.research, h.train, h.rich_at), (g.research, g.train, g.rich_at), "only the build weights move");
+        let BotWeights::Greedy(r) = &RESEARCH5.weights(&base, 1.0)[0] else { unreachable!() };
+        assert_eq!((r.research, r.grow_base), (g.research * 0.5, g.grow_base));
+        // greedy-v1 stores {}: the default weights, as polyapi plays it
+        assert_eq!(model_bot("greedy-v1").unwrap(), BotWeights::Greedy(GreedyWeights::default_weights()));
+        assert!(model_bot("random-v1").is_err());
     }
 
     #[test]

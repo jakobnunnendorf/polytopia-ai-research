@@ -1,0 +1,43 @@
+{
+  "n": 41,
+  "slug": "rl-greedy-econ-level",
+  "title": "Economy levels on the simple greedy bot (20 weights)",
+  "kind": "method",
+  "issue": 166,
+  "pr": 0,
+  "date": "2026-12-09",
+  "status": "running",
+  "verdict": "pending",
+  "base": "greedy-hill-v4",
+  "result": null,
+  "question": "Does a fixed or a learned economy level (the weight boosting of experiments 29 and 34) beat the simple greedy bot greedy-hill-v4 (20 weights) in Perfection?",
+  "change": "The learner's bot is the simple greedy bot greedy-hill-v4; action set econ5-sym multiplies its build weights (growBase, growPerPop, otherBuild) by 0.5, 0.75, 1, 1.33 or 2; the level moves one step per turn from x1",
+  "method": "Action check of the fixed levels on 2,000 check seeds; 300k walk games, fit-level (turn, level) and (turn, level, income/3) and fit-fqi, chosen on 2,000 validation seeds, rl-gate on 10,000 evaluation seeds against greedy-hill-v4",
+  "measured": "Paired, 10,000 evaluation seeds",
+  "metric": "final raw score, #171 rule",
+  "setups": [
+    "Perfection, 16×16 continents, 4 players, Crazy, seat 0 Xin-Xi (human seat), learner base greedy-hill-v4 (simple greedy bot); opponents greedy-full-probe-perf-r15, greedy-full-probe-perf, greedy-full-probe-perf (anchor), seats shuffled per seed (rl-gate defaults from 27 Nov)"
+  ],
+  "knobs": [
+    {
+      "name": "level",
+      "tested": [
+        "x0.5",
+        "x0.75",
+        "x1",
+        "x1.33",
+        "x2"
+      ],
+      "chosen": null
+    }
+  ],
+  "headline": [
+    {
+      "label": "Mean final score vs greedy-hill-v4, 10,000 evaluation seeds",
+      "base": null,
+      "new": null,
+      "unit": "points"
+    }
+  ],
+  "runs": []
+}
