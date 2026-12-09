@@ -62,11 +62,20 @@ validation mean is gated against greedy-hill-v4 on the evaluation seeds. If a fi
 seeds, it is also played on the validation seeds (a policy that targets that level every turn) and, if it beats
 hill-v4 there, gated as a second, separately labelled test (two gates at $\alpha = 0.01$ each).
 
+\textbf{Change after step 1} (9 Dec 2026, after the action check, before any step-2 run). The check contradicted
+prediction 1: less economy gains, and the best level, $\times0.5$ ($+155$), was at the end of the range. The range was
+extended once with the set of experiment 29, \texttt{econ5} ($\times0.25$, $0.5$, $0.75$, $1$, $1.5$; same check
+seeds): $\times0.25$ $+312$, again at the end. Step 2 therefore uses \texttt{econ5} instead of \texttt{econ5-sym}
+(the walk can reach $\times0.25$; it is also 29's set, so step 2 repeats 29 more literally). The fixed-level comparison
+of the selection rule is $\times0.25$. Predictions 2 and 3 stand as written.
+
 Commands (from \texttt{engine/}):
 \begin{verbatim}
 B=./target/release/rl-value; R=target/rl-value; E=../experiments/41-rl-greedy-econ-level; A=econ5-sym
 L="--model greedy-hill-v4"
 $B check $L --actions $A --games 2000 --seed-start 600000000 --out $E/check.json
+$B check $L --actions econ5 --games 2000 --seed-start 600000000 --out $E/check-econ5.json
+A=econ5   # step 2, after the change above
 $B collect $L --actions $A --driver walk --games 300000 --seed-start 1 --out $R/$A-hill4-walk.tsv
 $B fit-level --train $R/$A-hill4-walk.tsv --income-bucket 0|3 --min-count 20,100,500 --out $R/level-$A-hill4
 $B fit-fqi --train $R/$A-hill4-walk.tsv --min-count 100,1000 --out $R/fqi-$A-hill4
