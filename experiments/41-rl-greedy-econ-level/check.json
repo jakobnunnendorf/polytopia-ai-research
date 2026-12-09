@@ -1,190 +1,190 @@
 {
-  "tool": "rl-value check",
-  "model": "greedy-hill-v4",
-  "opp": "greedy-full-probe-perf-r15,greedy-full-probe-perf,greedy-full-probe-perf",
-  "players": 4,
-  "difficulty": "crazy",
-  "humanLearner": true,
-  "boost": 2.0,
-  "actionSet": "econ5-sym",
-  "games": 2000,
-  "seedStart": 600000000,
-  "wallSeconds": 37.954992167,
-  "actions": [
-    {
-      "action": "bot",
-      "score": {
-        "mean": 3781.9075,
-        "sd": 2594.2450978575016,
-        "p10": 914.0,
-        "median": 2942.5,
-        "p90": 7665.0
-      },
-      "final": {
-        "cities": 1.0625,
-        "income": 6.355,
-        "units": 3.7525,
-        "levels": 5.3155,
-        "techs": 14.38
-      },
-      "vsBot": {
-        "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
-        "pass": false,
-        "verdict": "FAIL",
-        "better": 0,
-        "worse": 0,
-        "ties": 2000,
-        "betterShare": null,
-        "signP": 1.0,
-        "signPass": false,
-        "meanD": 0.0,
-        "sdD": 0.0,
-        "meanDUpper": 0.0,
-        "guardMean": true,
-        "p10Candidate": 914.0,
-        "p10Base": 914.0,
-        "guardP10": true
-      }
-    },
-    {
-      "action": "x0.5",
-      "score": {
-        "mean": 3936.6625,
-        "sd": 2546.749170857541,
-        "p10": 1095.0,
-        "median": 3185.0,
-        "p90": 7680.500000000001
-      },
-      "final": {
-        "cities": 1.048,
-        "income": 6.2765,
-        "units": 3.708,
-        "levels": 5.2565,
-        "techs": 15.0585
-      },
-      "vsBot": {
-        "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
-        "pass": true,
-        "verdict": "PASS",
-        "better": 969,
-        "worse": 673,
-        "ties": 358,
-        "betterShare": 0.5901339829476249,
-        "signP": 1.444114579159365e-13,
-        "signPass": true,
-        "meanD": 154.755,
-        "sdD": 1338.9928550623197,
-        "meanDUpper": 224.4076942163526,
-        "guardMean": true,
-        "p10Candidate": 1095.0,
-        "p10Base": 914.0,
-        "guardP10": true
-      }
-    },
-    {
-      "action": "x0.75",
-      "score": {
-        "mean": 3783.2475,
-        "sd": 2600.525270418414,
-        "p10": 914.0,
-        "median": 2925.0,
-        "p90": 7690.0
-      },
-      "final": {
-        "cities": 1.0675,
-        "income": 6.402,
-        "units": 3.776,
-        "levels": 5.342,
-        "techs": 14.3645
-      },
-      "vsBot": {
-        "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
-        "pass": false,
-        "verdict": "FAIL",
-        "better": 62,
-        "worse": 58,
-        "ties": 1880,
-        "betterShare": 0.5166666666666667,
-        "signP": 0.3921640886661701,
-        "signPass": false,
-        "meanD": 1.34,
-        "sdD": 244.734758362954,
-        "meanDUpper": 14.070788834249905,
-        "guardMean": true,
-        "p10Candidate": 914.0,
-        "p10Base": 914.0,
-        "guardP10": true
-      }
-    },
-    {
-      "action": "x1.33",
-      "score": {
-        "mean": 3777.2075,
-        "sd": 2597.694876959324,
-        "p10": 914.0,
-        "median": 2950.0,
-        "p90": 7760.0
-      },
-      "final": {
-        "cities": 1.049,
-        "income": 6.3065,
-        "units": 3.727,
-        "levels": 5.2445,
-        "techs": 14.392
-      },
-      "vsBot": {
-        "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
-        "pass": false,
-        "verdict": "FAIL",
-        "better": 253,
-        "worse": 245,
-        "ties": 1502,
-        "betterShare": 0.5080321285140562,
-        "signP": 0.37690102693594557,
-        "signPass": false,
-        "meanD": -4.7,
-        "sdD": 535.8508216393029,
-        "meanDUpper": 23.17427377533434,
-        "guardMean": true,
-        "p10Candidate": 914.0,
-        "p10Base": 914.0,
-        "guardP10": true
-      }
-    },
-    {
-      "action": "x2",
-      "score": {
-        "mean": 3763.505,
-        "sd": 2576.177247314286,
-        "p10": 900.0,
-        "median": 2950.0,
-        "p90": 7656.000000000002
-      },
-      "final": {
-        "cities": 1.0535,
-        "income": 6.299,
-        "units": 3.6575,
-        "levels": 5.253,
-        "techs": 14.3575
-      },
-      "vsBot": {
-        "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
-        "pass": false,
-        "verdict": "FAIL",
-        "better": 449,
-        "worse": 469,
-        "ties": 1082,
-        "betterShare": 0.4891067538126362,
-        "signP": 0.7558673413642638,
-        "signPass": false,
-        "meanD": -18.4025,
-        "sdD": 1022.1443513668904,
-        "meanDUpper": 34.76814066590296,
-        "guardMean": true,
-        "p10Candidate": 900.0,
-        "p10Base": 914.0,
-        "guardP10": false
-      }
-    }
-  ]
+ "tool": "rl-value check",
+ "model": "greedy-hill-v4",
+ "opp": "greedy-full-probe-perf-r15,greedy-full-probe-perf,greedy-full-probe-perf",
+ "players": 4,
+ "difficulty": "crazy",
+ "humanLearner": true,
+ "boost": 2.0,
+ "actionSet": "econ5-sym",
+ "games": 2000,
+ "seedStart": 600000000,
+ "wallSeconds": 37.954992167,
+ "actions": [
+  {
+   "action": "bot",
+   "score": {
+    "mean": 3781.9075,
+    "sd": 2594.2450978575016,
+    "p10": 914.0,
+    "median": 2942.5,
+    "p90": 7665.0
+   },
+   "final": {
+    "cities": 1.0625,
+    "income": 6.355,
+    "units": 3.7525,
+    "levels": 5.3155,
+    "techs": 14.38
+   },
+   "vsBot": {
+    "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
+    "pass": false,
+    "verdict": "FAIL",
+    "better": 0,
+    "worse": 0,
+    "ties": 2000,
+    "betterShare": null,
+    "signP": 1.0,
+    "signPass": false,
+    "meanD": 0.0,
+    "sdD": 0.0,
+    "meanDUpper": 0.0,
+    "guardMean": true,
+    "p10Candidate": 914.0,
+    "p10Base": 914.0,
+    "guardP10": true
+   }
+  },
+  {
+   "action": "x0.5",
+   "score": {
+    "mean": 3936.6625,
+    "sd": 2546.749170857541,
+    "p10": 1095.0,
+    "median": 3185.0,
+    "p90": 7680.500000000001
+   },
+   "final": {
+    "cities": 1.048,
+    "income": 6.2765,
+    "units": 3.708,
+    "levels": 5.2565,
+    "techs": 15.0585
+   },
+   "vsBot": {
+    "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
+    "pass": true,
+    "verdict": "PASS",
+    "better": 969,
+    "worse": 673,
+    "ties": 358,
+    "betterShare": 0.5901339829476249,
+    "signP": 1.444114579159365e-13,
+    "signPass": true,
+    "meanD": 154.755,
+    "sdD": 1338.9928550623197,
+    "meanDUpper": 224.4076942163526,
+    "guardMean": true,
+    "p10Candidate": 1095.0,
+    "p10Base": 914.0,
+    "guardP10": true
+   }
+  },
+  {
+   "action": "x0.75",
+   "score": {
+    "mean": 3783.2475,
+    "sd": 2600.525270418414,
+    "p10": 914.0,
+    "median": 2925.0,
+    "p90": 7690.0
+   },
+   "final": {
+    "cities": 1.0675,
+    "income": 6.402,
+    "units": 3.776,
+    "levels": 5.342,
+    "techs": 14.3645
+   },
+   "vsBot": {
+    "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
+    "pass": false,
+    "verdict": "FAIL",
+    "better": 62,
+    "worse": 58,
+    "ties": 1880,
+    "betterShare": 0.5166666666666667,
+    "signP": 0.3921640886661701,
+    "signPass": false,
+    "meanD": 1.34,
+    "sdD": 244.734758362954,
+    "meanDUpper": 14.070788834249905,
+    "guardMean": true,
+    "p10Candidate": 914.0,
+    "p10Base": 914.0,
+    "guardP10": true
+   }
+  },
+  {
+   "action": "x1.33",
+   "score": {
+    "mean": 3777.2075,
+    "sd": 2597.694876959324,
+    "p10": 914.0,
+    "median": 2950.0,
+    "p90": 7760.0
+   },
+   "final": {
+    "cities": 1.049,
+    "income": 6.3065,
+    "units": 3.727,
+    "levels": 5.2445,
+    "techs": 14.392
+   },
+   "vsBot": {
+    "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
+    "pass": false,
+    "verdict": "FAIL",
+    "better": 253,
+    "worse": 245,
+    "ties": 1502,
+    "betterShare": 0.5080321285140562,
+    "signP": 0.37690102693594557,
+    "signPass": false,
+    "meanD": -4.7,
+    "sdD": 535.8508216393029,
+    "meanDUpper": 23.17427377533434,
+    "guardMean": true,
+    "p10Candidate": 914.0,
+    "p10Base": 914.0,
+    "guardP10": true
+   }
+  },
+  {
+   "action": "x2",
+   "score": {
+    "mean": 3763.505,
+    "sd": 2576.177247314286,
+    "p10": 900.0,
+    "median": 2950.0,
+    "p90": 7656.000000000002
+   },
+   "final": {
+    "cities": 1.0535,
+    "income": 6.299,
+    "units": 3.6575,
+    "levels": 5.253,
+    "techs": 14.3575
+   },
+   "vsBot": {
+    "rule": "#171: sign test (one-sided exact, ties dropped) at alpha, mean(d) upper bound >= 0, p10(candidate) >= p10(base); computed by rl-value, not rl-gate",
+    "pass": false,
+    "verdict": "FAIL",
+    "better": 449,
+    "worse": 469,
+    "ties": 1082,
+    "betterShare": 0.4891067538126362,
+    "signP": 0.7558673413642638,
+    "signPass": false,
+    "meanD": -18.4025,
+    "sdD": 1022.1443513668904,
+    "meanDUpper": 34.76814066590296,
+    "guardMean": true,
+    "p10Candidate": 900.0,
+    "p10Base": 914.0,
+    "guardP10": false
+   }
+  }
+ ]
 }

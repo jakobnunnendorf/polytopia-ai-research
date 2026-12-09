@@ -6,12 +6,12 @@
   "issue": 166,
   "pr": 0,
   "date": "2026-12-09",
-  "status": "running",
-  "verdict": "pending",
+  "status": "done",
+  "verdict": "kept",
   "base": "greedy-hill-v4",
-  "result": null,
+  "result": "Step 1 (2,000 check seeds): less economy gains, monotonically: x0.25 +312, x0.5 +155, x0.75..x2 within 20. Step 2 (econ5, 300k walk games): value iteration over (turn, level) goes to x0.25 by turn 5-9; validation +285 (fixed x0.25 +288, fitted Q +238, income buckets +160..+172). rl-gate on 10,000 evaluation seeds against greedy-hill-v4: learned +318 (lower bound +284), 5,900 better / 3,063 worse, PASS; fixed x0.25 +314, PASS. Learned vs fixed +3 ± 12: the gain is the level, not learning",
   "question": "Does a fixed or a learned economy level (the weight boosting of experiments 29 and 34) beat the simple greedy bot greedy-hill-v4 (20 weights) in Perfection?",
-  "change": "The learner's bot is the simple greedy bot greedy-hill-v4; action set econ5-sym multiplies its build weights (growBase, growPerPop, otherBuild) by 0.5, 0.75, 1, 1.33 or 2; the level moves one step per turn from x1",
+  "change": "The learner's bot is the simple greedy bot greedy-hill-v4; a level multiplies its build weights (growBase, growPerPop, otherBuild): econ5-sym (x0.5..x2) in the action check, econ5 (x0.25, 0.5, 0.75, 1, 1.5, the set of experiment 29) after it; the level moves one step per turn from x1",
   "method": "Action check of the fixed levels on 2,000 check seeds; 300k walk games, fit-level (turn, level) and (turn, level, income/3) and fit-fqi, chosen on 2,000 validation seeds, rl-gate on 10,000 evaluation seeds against greedy-hill-v4",
   "measured": "Paired, 10,000 evaluation seeds",
   "metric": "final raw score, #171 rule",
@@ -22,21 +22,29 @@
     {
       "name": "level",
       "tested": [
+        "x0.25",
         "x0.5",
         "x0.75",
         "x1",
         "x1.33",
+        "x1.5",
         "x2"
       ],
-      "chosen": null
+      "chosen": "x0.25"
     }
   ],
   "headline": [
     {
-      "label": "Mean final score vs greedy-hill-v4, 10,000 evaluation seeds",
-      "base": null,
-      "new": null,
+      "label": "Mean final score vs greedy-hill-v4, 10,000 evaluation seeds (learned policy)",
+      "base": 3866.4,
+      "new": 4184.0,
       "unit": "points"
+    },
+    {
+      "label": "Better share of differing seeds (learned policy)",
+      "base": 50,
+      "new": 65.8,
+      "unit": "%"
     }
   ],
   "runs": []

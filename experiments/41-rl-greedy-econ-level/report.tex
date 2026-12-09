@@ -84,32 +84,104 @@ rl-gate --candidate rl-policy:<best> --base greedy-hill-v4 --out $E
 \end{verbatim}
 
 \section{Results}
-% WHEN: after the runs. The tables and plots below are generated from the measured data; add two to four sentences that read them.
 \ExpResults
 
-\todo{claude}{Read the tables: the best point, the size of the effect against the noise (about $\pm$1.2 points on a 6-model mean), the head-to-head.}
+\paragraph{Step 1: action check} (2{,}000 check seeds, each level held all game, from $\times1$ one step per turn;
+\texttt{check.json}, \texttt{check-econ5.json}; greedy-hill-v4 mean 3{,}782, p10 914):
+\begin{center}
+\begin{tabular}{lrrrl}
+level & mean & vs hill-v4 & p10 & better / worse seeds \\ \hline
+$\times0.25$ & 4{,}094 & $+312$ & 1{,}135 & 1{,}157 / 624 \\
+$\times0.5$  & 3{,}937 & $+155$ & 1{,}095 & 969 / 673 \\
+$\times0.75$ & 3{,}783 & $+1$   & 914 & 62 / 58 \\
+$\times1.33$ & 3{,}777 & $-5$   & 914 & 253 / 245 \\
+$\times1.5$  & 3{,}776 & $-6$   & 914 & 268 / 255 \\
+$\times2$    & 3{,}764 & $-18$  & 900 & 449 / 469 \\
+\end{tabular}
+\end{center}
+Less economy gains, monotonically; more economy changes little (ties within 20). $\times0.75$ changes only 120 of 2{,}000
+games: the build weights must fall by about half before building drops below the bot's other moves.
+
+\paragraph{Step 2: validation} (2{,}000 validation seeds, hill-v4 mean 3{,}979; \texttt{val-*.json}; $\pm$ is 2 SE):
+\begin{center}
+\begin{tabular}{lrrr}
+policy & vs hill-v4 & better / worse / equal & p10 \\ \hline
+fixed $\times0.25$ & $+288 \pm 67$ & 1{,}165 / 650 / 185 & 1{,}170 \\
+value iteration (turn, level), min count 20, 100, 500 (identical) & $+285 \pm 66$ & 1{,}157 / 653 / 190 & 1{,}165 \\
+fitted Q, min count 100, 1000 (identical) & $+238 \pm 63$ & 1{,}122 / 608 / 270 & 1{,}075 \\
+value iteration (turn, level, income/3), min count 500 & $+172 \pm 59$ & 1{,}013 / 634 / 353 & 1{,}075 \\
+the same, min count 20 and 100 & $+158$, $+160$ & & 1{,}075 \\
+\end{tabular}
+\end{center}
+Every candidate passes the \#171 rule on the validation seeds. The value-iteration table on (turn, level) goes from
+$\times0.75$ (turns 0--2) down to $\times0.25$ by turns 5--9 and holds it to the end; fitted Q stays near $\times0.5$
+to $\times0.75$ until turn 8, then $\times0.3$ to $\times0.4$. The fits predicted $+321$ (table), $+420$ to $+432$
+(income buckets) and $+470$ (fitted Q); the income and fitted-Q predictions overstate by 200 or more, as in 34--37.
+
+\paragraph{Evaluation seeds} (10{,}000, \texttt{rl-gate}, opponents r15, probe-perf, anchor probe-perf; hill-v4 mean
+3{,}866, p10 870):
+\begin{center}
+\begin{tabular}{lrrrrl}
+candidate & mean d & 99\% lower bound & better / worse / equal & p10 & verdict \\ \hline
+learned (value iteration, turn and level, m100) & $+317.6$ & $+283.6$ & 5{,}900 / 3{,}063 / 1{,}037 & 1{,}095 & \textbf{PASS} ($p = 8\cdot10^{-201}$) \\
+fixed $\times0.25$ (second, separately labelled test) & $+314.5$ & $+280.2$ & 5{,}900 / 3{,}094 / 1{,}006 & 1{,}095 & \textbf{PASS} ($p = 9\cdot10^{-196}$) \\
+\end{tabular}
+\end{center}
+Learned against fixed, on the same seeds (\texttt{learned-vs-fixed.json}): $+3.1 \pm 12.2$ (99\%, one-sided), 440
+better, 405 worse, 9{,}155 equal. With 15 opponents (information only, 5{,}000 seeds, hill-v4 mean 1{,}293): learned
+$+263$ (2{,}587 / 484), fixed $+277$ (2{,}641 / 543).
 
 \section{Behaviour}
-% WHEN: after the runs. WHO: both. One count the mechanism should change, plus what was seen in watched games.
-\todo{claude}{The behaviour metric: one count the mechanism should change, with base and new value.}
-\todo{jakob}{What you saw in the live games, if you watched any.}
+Fixed $\times0.25$ against hill-v4, end of game, check seeds (\texttt{check-econ5.json}): techs 15.6 against 14.4
+(+1.3), sum of city levels 5.04 against 5.32, income 6.14 against 6.36; cities (1.02 against 1.06) and units (3.75
+both) barely move. The stars that went into buildings go into research. Against these opponents hill-v4 almost never
+holds a second city (1.06 cities at the end), so its score comes from techs, city levels and buildings.
 
 \section{Interpretation}
-% WHEN: after the runs. WHO: both. Why it worked or did not; was the prediction right?
-\todo{claude}{Why the result came out this way, and whether the prediction held.}
-\todo{jakob}{Your reading: agree, disagree, what is missing?}
+The weight boosting works on the simple bot, and by a large margin: $+314$ to $+318$ on 10{,}000 seeds, better on two
+thirds of the differing seeds, the 10th percentile up from 870 to 1{,}095, and the same direction with 15 opponents.
+It is the direction of Probe Lean (r15 with build $\times0.25$, $+300$ against r15), not the direction I predicted
+(prediction 1 wrong). hill-v4 was tuned for domination on small maps, where buildings grow the cities that feed an
+army; at $\times1$ a population building scores $21.1 + 29.3\cdot\mathrm{pop} - \mathrm{cost}$, above research
+($27.6 - \mathrm{cost} - \mathrm{tier}$). At $\times0.25$ it scores below research, and in 30 Perfection rounds the
+techs pay more score than the extra population. My reading, not tested by a separate run.
+
+Learning adds nothing to the level (prediction 3 a tie: $+3 \pm 12$ on the evaluation seeds; the table and the fixed
+level play the same game on 92\% of the seeds). The best schedule is the lowest level, from as early as the
+one-step rule allows, so there is no timing to learn. The learners that see more of the state do worse: the income
+buckets ($+160$ to $+172$) and fitted Q ($+238$) keep higher levels in some states, and their predicted gains were
+inflated by 100 to 250, as in 34--37: with more state cells, value iteration and fitted Q chase noise in the walk
+data. Prediction 2 held ($+285$ on validation, PASS).
 
 \section{Threats to validity}
-% WHO: Claude. What could make this result wrong or narrow: panel, map sizes, sample size, interactions with other knobs.
-\todo{claude}{Two or three concrete threats.}
+\begin{itemize}
+  \item \emph{The optimum may lie below $\times0.25$.} Both checks had their best level at the end of the range; a level
+        of 0 (no economy buildings at all) or $\times0.1$ was not tried.
+  \item \emph{A narrow regime.} hill-v4 is far weaker than its opponents (mean 3{,}866 against Probe Lean's 7{,}499 in
+        the same setup) and rarely takes a city, so the gain is measured where score comes mostly from techs and city
+        levels. It says nothing about the greedy-full bots, where 34--39 found no gain from the economy level.
+  \item \emph{Choices after step 1.} The action set of step 2 (\texttt{econ5} instead of \texttt{econ5-sym}) was
+        changed after the action check (recorded before step 2), and two candidates were gated. Both p-values are
+        below $10^{-190}$, so neither choice can explain the PASS.
+\end{itemize}
 
 \section{Verdict and next step}
-% WHO: Claude proposes by the keep rules (.claude/skills/model-experiment/SKILL.md); Jakob decides anything outside them.
-\todo{claude}{Kept or not, under which keep rule, the champion afterwards, and the next experiment this suggests.}
+\textbf{Kept} by the \#171 rule: the learned policy passes against its base, greedy-hill-v4 ($+318$), and so does
+the fixed level ($+314$). What it does not mean: the learned policy is no better than the fixed level, so the result
+is a tuning of the simple bot's build weights, found and confirmed by the level machinery, not a gain from learning;
+and it is far below Probe Lean, so it changes neither the opponent list nor the RL line (both the humans'
+decision). The code (\texttt{BotWeights}) stays: the level sets can now run on any simple greedy model.
+
+Next steps, for David to choose: (a) the level below $\times0.25$ (a check of $\times0$, $\times0.1$), and a greedy
+model of hill-v4 with the three build weights $\times0.25$ (as 29's policy became \texttt{rl-econ-level}); (b) the
+research level on the cut bot, to see whether the freed stars are best spent on techs; (c) for the paper, the same
+check on greedy-v1, to see whether the cut holds across the simple family.
 
 \section{Notes for the paper}
-% WHO: Jakob, with Claude's draft. What this experiment contributes: a claim, a figure, a negative result worth a line.
-\todo{claude}{Draft: the one-sentence claim and which figure or table would carry it.}
-\todo{jakob}{Is this worth a place in the paper? Where?}
+Draft claim: \emph{The economy-level lever transfers across bot families: on a 20-weight greedy bot, cutting the
+build weights to a quarter gains $+314$ points (65.6\% of differing seeds, 10{,}000 seeds), the same direction as on
+the 263-weight bot; a value-iteration schedule over the levels matches the fixed level ($+3 \pm 12$), so the gain is
+in the level, not its timing.} Carried by the action-check table (step 1) and the evaluation table; with 29 and 34 it
+makes a two-bot comparison table: gain of the best fixed level and of the learned schedule, per base bot.
 
 \end{document}

@@ -1,0 +1,8 @@
+{
+ "comparison": "learned policy-b0-m100 minus fixed x0.25, same 10,000 evaluation seeds (from the two gate JSONs' per-seed rows)",
+ "meanD": 3.097,
+ "sdD": 526.1588903637293,
+ "better": 440,
+ "worse": 405,
+ "ties": 9155
+}
